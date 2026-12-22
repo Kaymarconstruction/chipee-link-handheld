@@ -287,11 +287,17 @@ body{background:radial-gradient(ellipse at 50% 0%,#1b1233 0%,#0a0714 55%,#05040a
 #lcdCv{position:absolute;inset:0;width:480px;height:320px;display:block;image-rendering:pixelated;}
 .dbtn,.fbtn,.pill{cursor:pointer;}
 .pressed{filter:brightness(1.5);transform:translateY(1px);}
+/* ---------- SK8 SPL@ Issue 001 web build overlay (bundled ./sk8/, same files as sk8-splat.onrender.com) ---------- */
+#sk8Layer{position:absolute;inset:0;z-index:40;display:none;background:#000;}
+#sk8Layer.on{display:block;}
+#sk8Layer iframe{position:absolute;inset:0;width:480px;height:320px;border:0;background:#000;display:block;}
+#sk8Exit{position:absolute;left:398px;top:4px;width:78px;height:28px;z-index:41;border-radius:14px;border:2px solid #ff3fd0;background:rgba(7,6,13,.82);color:#ffd6f4;font:700 13px 'Pixelify Sans',monospace;letter-spacing:1px;cursor:pointer;padding:0;line-height:24px;touch-action:none;}
+#sk8Exit:active{filter:brightness(1.5);}
 </style>
 
 </head>
 <body>
-<div class="page-title"><span class="logo">chipee.</span><span class="sub">LINK OS · WT32-SC01 Plus · 480×320 handheld browser simulator · latest firmware build</span></div>
+<div class="page-title"><span class="logo">chipee.</span><span class="sub">LINK OS · WT32-SC01 Plus · 480×320 handheld browser simulator · latest firmware build · ARCADE → SK8 SPL@ = Issue 001</span></div>
 <div class="toolbar">
   <div class="tgrp"><button class="tbtn" id="tbTouch">📱 Touch-Only Case</button><button class="tbtn on" id="tbDpad">🎮 D-Pad + A/B Case</button></div>
   <button class="tbtn zoom" id="tbZoom">🔎 2× Zoom</button>
@@ -445,7 +451,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#1b1233 0%,#0a0714 55%,#05040a
 </svg></div>
   <div class="model">CHIPEE LINK · WT32-SC01 PLUS</div>
   <div class="screen-bezel"></div>
-  <div id="lcd"><canvas id="lcdCv" width="480" height="320"></canvas></div>
+  <div id="lcd"><canvas id="lcdCv" width="480" height="320"></canvas><div id="sk8Layer" aria-hidden="true"><iframe id="sk8Frame" title="SK8 SPL@ Issue 001" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="sk8Exit" type="button" title="Exit SK8 SPL@ back to ARCADE">EXIT</button></div></div>
   <div class="dpad">
     <div class="arm h"></div><div class="arm v"></div>
     <div class="dbtn u" data-b="up">▲</div><div class="dbtn d" data-b="down">▼</div><div class="dbtn l" data-b="left">◀</div><div class="dbtn r" data-b="right">▶</div>
@@ -680,6 +686,65 @@ async function liveWeather() {
     M.ccall('sim_set_weather', null, ['number', 'number', 'number', 'number', 'string'], [c.temperature_2m, c.apparent_temperature, c.relative_humidity_2m, c.wind_speed_10m, names[c.weather_code] || 'Partly Cloudy']);
   } catch (e) {}
 }
+
+// ---------- SK8 SPL@ Issue 001: ARCADE -> SK8 SPL@ runs the bundled web build (./sk8/, identical to sk8-splat.onrender.com) ----------
+const SK8_SCREEN = 7, ARCADE_SCREEN = 6;
+const sk8Layer = $('#sk8Layer'), sk8Frame = $('#sk8Frame');
+let sk8Active = false, sk8PrevMask = 0;
+// firmware button bits -> SK8 SPL@ key codes
+const SK8_KEYS = { 1: ['ArrowLeft', 'ArrowLeft'], 2: ['ArrowRight', 'ArrowRight'], 4: ['ArrowDown', 'ArrowDown'], 8: ['ArrowUp', 'ArrowUp'],
+                   16: ['Space', 'Space'], 32: ['KeyX', 'x'], 64: ['Enter', 'Enter'], 256: ['Tab', 'Tab'] };
+function sk8SendKey(type, bit) {
+  const k = SK8_KEYS[bit]; if (!k) return;
+  try { sk8Frame.contentWindow.dispatchEvent(new KeyboardEvent(type, { key: k[1], code: k[0], bubbles: true, cancelable: true })); } catch (e) {}
+}
+function sk8StyleFrame() {
+  try {
+    const d = sk8Frame.contentDocument; if (!d || !d.body) return;
+    d.body.classList.remove('bezel-on');           // the simulator shell is the bezel
+    if (!d.getElementById('simEmbedCss')) {
+      const st = d.createElement('style'); st.id = 'simEmbedCss';
+      st.textContent = '#miniBar,#bezelToggle,#roundPad{display:none!important}';
+      d.head.appendChild(st);
+    }
+    d.defaultView.dispatchEvent(new Event('resize'));
+  } catch (e) {}
+}
+sk8Frame.addEventListener('load', () => { if (sk8Frame.getAttribute('src')) { sk8StyleFrame(); try { sk8Frame.contentWindow.focus(); } catch (e) {} } });
+function sk8Sync() {
+  if (!M) return;
+  const inGame = M._sim_screen() === SK8_SCREEN;
+  if (inGame && !sk8Active) {
+    sk8Active = true; sk8PrevMask = 0;
+    sk8Frame.src = './sk8/index.html?embed=handheld&t=' + Date.now();   // fresh start each launch, like the firmware
+    sk8Layer.classList.add('on'); sk8Layer.setAttribute('aria-hidden', 'false');
+  } else if (!inGame && sk8Active) {
+    sk8Active = false;
+    for (const b in SK8_KEYS) if (sk8PrevMask & +b) sk8SendKey('keyup', +b);
+    sk8PrevMask = 0;
+    sk8Layer.classList.remove('on'); sk8Layer.setAttribute('aria-hidden', 'true');
+    sk8Frame.removeAttribute('src');
+  }
+  if (sk8Active) {
+    let mask = btnMask; held.forEach(b => mask |= b);
+    for (const b in SK8_KEYS) {
+      const bit = +b, now = !!(mask & bit), was = !!(sk8PrevMask & bit);
+      if (now && !was) sk8SendKey('keydown', bit);
+      if (!now && was) sk8SendKey('keyup', bit);
+    }
+    sk8PrevMask = mask;
+  }
+}
+setInterval(sk8Sync, 16);
+$('#sk8Exit').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+$('#sk8Exit').addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation();
+  beep(520, 35);
+  M._sim_set_screen(ARCADE_SCREEN);
+  sk8Sync();
+});
+// keyboard while the game iframe has focus: keep the simulator shell buttons (MENU pill) in sync is not needed; forward shell-only keys
+window.addEventListener('blur', () => { if (sk8Active) { for (const b in SK8_KEYS) if (sk8PrevMask & +b) sk8SendKey('keyup', +b); sk8PrevMask = 0; held.clear(); } });
 
 async function boot() {
   const pkg = Uint8Array.from(atob(window.CHIPEE_WF_DATA_B64), c => c.charCodeAt(0));
