@@ -2,6 +2,7 @@
 import { drawFrame, PAL } from '../sprites.js';
 import { drawTextShadow } from '../font.js';
 import { sfx } from '../audio.js';
+import { layoutPopups } from '../popups.js';
 import { VOID_EXT_TILES } from '../issues/issue1_assets.js';
 
 const W = 480, H = 320, TS = 16;
@@ -31,6 +32,7 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
   const shots = [];
   const particles = [];
   const popups = [];
+  let glitchResetDone = false, glitchFlashT = 0;
   const decals = []; // splat decals painted onto drained tiles!
   let camX = 0, shakeT = 0, tick = 0, clearT = 0;
   let quoteBox = null; // { text, speaker, t }
@@ -104,6 +106,7 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
   function update(inp, addScore, addToken) {
     tick++;
     if (shakeT > 0) shakeT--;
+    if (glitchFlashT > 0) glitchFlashT--;
     if (P.invuln > 0) P.invuln--;
     if (P.throwCd > 0) P.throwCd--;
     if (P.comboT > 0) { P.comboT--; if (P.comboT === 0) P.combo = 1; }
@@ -189,7 +192,8 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     }
 
     // Gravity
-    const grav = P.holdJump > 0 ? phy.gravity * phy.ollie.holdGravityScale : phy.gravity;
+    const gravBase = L.lowGravity ? phy.gravity * 0.8 : phy.gravity;
+    const grav = P.holdJump > 0 ? gravBase * phy.ollie.holdGravityScale : gravBase;
     if (!P.onRail) P.vy = Math.min(phy.maxFallSpeed, P.vy + grav);
 
     // Move X
@@ -300,6 +304,23 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
         addScore(100 * P.combo);
         P.comboT = 150;
         spawnParticles(tk.x, tk.y, PAL.lime, 5, 1.5);
+      }
+    }
+
+    // Interactive Bouncy Neon Mushrooms (Level 3 Camp Weird)
+    if (L.props) {
+      for (const pr of L.props) {
+        if (pr.kind !== 'bouncy_mushroom' && pr.kind !== 'hover_pad') continue;
+        if (pr.boingT > 0) pr.boingT--;
+        if (Math.abs(P.x - pr.x) < 18 && P.y >= pr.y - 20 && P.y <= pr.y + 8 && P.vy >= 0) {
+          P.vy = -10.2;
+          P.onGround = false;
+          pr.boingT = 18;
+          sfx.mushroomBoing();
+          addScore(100);
+          burst(pr.x, pr.y - 12, PAL.magenta, 8);
+          popup(pr.x, pr.y - 26, 'BOING! +100', PAL.lime);
+        }
       }
     }
 
@@ -435,12 +456,43 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     }
   }
 
-  function draw(ctx, art, i1) {
+  function draw(ctx, art, i1, i2, i3, i4) {
     ctx.save();
     if (shakeT > 0) ctx.translate(Math.round((Math.random() - 0.5) * 4), Math.round((Math.random() - 0.5) * 4));
 
-    // 1. Background parallax (Vibrant Festival vs Void-Drained)
-    if (L.drained) {
+    // 1. Background parallax (Vibrant Festival, Void-Drained, Midnight City, or Sewer Tunnel)
+    if (L.theme === 'sewer_tunnel') {
+      ctx.fillStyle = '#090612';
+      ctx.fillRect(0, 0, W, H);
+      const px = -((Math.round(camX * 0.35)) % 80 + 80) % 80;
+      for (let x = px - 80; x < W + 80; x += 80) {
+        ctx.fillStyle = '#161128';
+        ctx.fillRect(x, 24, 18, H - 24);
+        ctx.fillStyle = '#1f1838';
+        ctx.fillRect(x + 18, 28, 62, 16);
+      }
+    } else if (L.theme === 'cosmic_orbit' && i4) {
+      drawParallax(ctx, i4.orbitBg);
+      const bx = W - 78, by = 82;
+      ctx.fillStyle = 'rgba(92,255,59,0.25)';
+      ctx.beginPath(); ctx.arc(bx, by, 16 + Math.sin(tick * 0.14) * 4, 0, Math.PI * 2); ctx.fill();
+      i1.drawFragment(ctx, 0, bx, by, 1);
+    } else if (L.theme === 'camp_weird' && i3) {
+      drawParallax(ctx, i3.campBg);
+      const bx = W - 82, by = 88;
+      ctx.fillStyle = 'rgba(255,122,24,0.28)';
+      ctx.beginPath(); ctx.arc(bx, by, 12 + Math.sin(tick * 0.12) * 3, 0, Math.PI * 2); ctx.fill();
+      i3.drawCampLandmark(ctx, 'tangerine_frag_f0', bx - 8, by - 8, 1);
+    } else if (L.theme === 'midnight_city' && i2) {
+      drawParallax(ctx, i2.cityBg);
+      ctx.fillStyle = 'rgba(10,8,20,0.38)';
+      ctx.fillRect(0, 0, W, H);
+      // Distant Magenta Fragment beacon
+      const bx = W - 88, by = 92;
+      ctx.fillStyle = 'rgba(255,43,214,0.28)';
+      ctx.beginPath(); ctx.arc(bx, by, 12 + Math.sin(tick * 0.12) * 3, 0, Math.PI * 2); ctx.fill();
+      i1.drawFragment(ctx, 2, bx, by, 1);
+    } else if (L.drained) {
       drawParallax(ctx, i1.voidBg);
       // Looming Dr. Void in upper right background sky
       const dvX = W - 76 + Math.sin(tick * 0.03) * 14;
@@ -466,6 +518,44 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
       }
     }
 
+    // 2b. Level 2 & Level 3 World Props
+    if (L.props) {
+      for (const pr of L.props) {
+        const sx = pr.x - cx;
+        if (sx < -110 || sx > W + 110) continue;
+        if (i2 && pr.kind === 'crown_tag') i2.drawCityProp(ctx, 4, 2, 2, 2, sx, pr.y, 1);
+        else if (i2 && pr.kind === 'storm_grate') i2.drawCityProp(ctx, 6, 1, 2, 2, sx, pr.y, 1);
+        else if (i3 && pr.kind === 'welcome_sign') i3.drawCampLandmark(ctx, 'welcome_sign', sx, pr.y, 1);
+        else if (i3 && pr.kind === 'hollow_stump') i3.drawCampLandmark(ctx, 'hollow_stump', sx, pr.y, 1);
+        else if (i3 && pr.kind === 'camp_tent') i3.drawCampLandmark(ctx, 'camp_tent', sx, pr.y, 1);
+        else if (i3 && pr.kind === 'bouncy_mushroom') i3.drawBouncyMushroom(ctx, pr.boingT > 0, sx, pr.y);
+        else if (i3 && pr.kind === 'shroom_kid') i3.drawShroomKid(ctx, tick * 0.1, sx, pr.y, false);
+        else if (pr.kind === 'hover_pad') {
+          const glow = pr.boingT > 0 ? PAL.yellow : PAL.cyan;
+          ctx.fillStyle = '#181038'; ctx.fillRect(sx - 14, pr.y - 8, 28, 8);
+          ctx.fillStyle = glow; ctx.fillRect(sx - 14, pr.y - 10, 28, 3);
+          ctx.fillStyle = PAL.lime; ctx.fillRect(sx - 8, pr.y - 13, 16, 2);
+        } else if (pr.kind === 'orbit_billboard') {
+          ctx.fillStyle = '#0e0a24'; ctx.fillRect(sx, pr.y, 88, 34);
+          ctx.strokeStyle = PAL.magenta; ctx.lineWidth = 2; ctx.strokeRect(sx, pr.y, 88, 34);
+          drawTextShadow(ctx, 'ORBIT RUSH', sx + 44, pr.y + 6, PAL.cyan, '#07060d', 1, 'center');
+          drawTextShadow(ctx, 'CAPT. GLITCH', sx + 44, pr.y + 19, PAL.lime, '#07060d', 1, 'center');
+        } else if (pr.kind === 'clock_1159') {
+          ctx.fillStyle = '#07060d'; ctx.fillRect(sx, pr.y, 46, 18);
+          ctx.strokeStyle = PAL.lime; ctx.lineWidth = 1; ctx.strokeRect(sx, pr.y, 46, 18);
+          drawTextShadow(ctx, '11:59', sx + 23, pr.y + 5, PAL.lime, '#07060d', 1, 'center');
+        }
+      }
+    }
+    if (false && L.props && i2) {
+      for (const pr of L.props) {
+        const sx = pr.x - cx;
+        if (sx < -48 || sx > W + 48) continue;
+        if (pr.kind === 'crown_tag') i2.drawCityProp(ctx, 4, 2, 2, 2, sx, pr.y, 1);
+        else if (pr.kind === 'storm_grate') i2.drawCityProp(ctx, 6, 1, 2, 2, sx, pr.y, 1);
+      }
+    }
+
     // 3. Tiles
     const x0 = Math.max(0, Math.floor(cx / TS) - 1);
     const x1 = Math.min(L.w - 1, Math.ceil((cx + W) / TS) + 1);
@@ -475,7 +565,37 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
         const t = L.grid[ty][tx];
         if (!t) continue;
         const sx = tx * TS - cx, sy = ty * TS;
-        if (L.drained) {
+        if (L.theme === 'cosmic_orbit' && i4 && (t === 1 || t === 2 || t === 3 || t === 6 || t === 7 || t === 10 || t === 11 || t === 12 || t === 13 || t === 14)) {
+          if (t === 1) i4.drawOrbitTile(ctx, tx % 4, 0, sx, sy);
+          else if (t === 2) i4.drawOrbitTile(ctx, tx % 4, 1, sx, sy);
+          else if (t === 3) i4.drawOrbitTile(ctx, 4 + (tx % 2), 0, sx, sy);
+          else if (t === 6) i4.drawOrbitTile(ctx, 6, 0, sx, sy);
+          else if (t === 7) i4.drawOrbitTile(ctx, 8 + (tx % 3), 0, sx, sy);
+          else if (t === 10) i4.drawOrbitTile(ctx, 12 + (Math.floor(tick / 6 + tx) % 2), 0, sx, sy);
+          else if (t === 11 || t === 12 || t === 13) i4.drawOrbitTile(ctx, 8 + (t - 11), 1, sx, sy);
+          else if (t === 14) i4.drawOrbitTile(ctx, 14, 0, sx, sy);
+          continue;
+        }
+        if (L.theme === 'camp_weird' && i3 && (t === 1 || t === 2 || t === 3 || t === 6 || t === 7 || t === 10 || t === 11 || t === 12 || t === 13 || t === 14)) {
+          if (t === 1) i3.drawCampTile(ctx, tx % 3, 0, sx, sy);
+          else if (t === 2) i3.drawCampTile(ctx, 3, 0, sx, sy);
+          else if (t === 3) i3.drawCampTile(ctx, 6 + (tx % 3), 0, sx, sy);
+          else if (t === 6) i3.drawCampTile(ctx, 4, 0, sx, sy);
+          else if (t === 7) i3.drawCampTile(ctx, tx % 3, 2, sx, sy);
+          else if (t === 10) i3.drawCampTile(ctx, 11 + (tx % 3), 0, sx, sy);
+          else if (t === 11) i3.drawCampTile(ctx, 8, 1, sx, sy);
+          else if (t === 12 || t === 14) i3.drawCampTile(ctx, 9, 1, sx, sy);
+          else if (t === 13) i3.drawCampTile(ctx, 10, 1, sx, sy);
+        } else if ((L.theme === 'midnight_city' || L.theme === 'sewer_tunnel') && i2 && (t === 1 || t === 2 || t === 3 || t === 6 || t === 11 || t === 12 || t === 13 || t === 14)) {
+          if (t === 1) i2.drawCityTile(ctx, tx % 2, 0, sx, sy);
+          else if (t === 2) i2.drawCityTile(ctx, 4 + (tx % 2), 0, sx, sy);
+          else if (t === 3) i2.drawCityTile(ctx, 4 + (tx % 2), 1, sx, sy);
+          else if (t === 6) i2.drawCityTile(ctx, L.theme === 'sewer_tunnel' ? (tx % 3) : 0, 1, sx, sy);
+          else if (t === 11) i2.drawCityTile(ctx, 12, 0, sx, sy);
+          else if (t === 12) i2.drawCityTile(ctx, 13, 0, sx, sy);
+          else if (t === 13) i2.drawCityTile(ctx, 15, 0, sx, sy);
+          else if (t === 14) i2.drawCityTile(ctx, 13, 1, sx, sy);
+        } else if (L.drained) {
           if (t === 10) {
             const isTop = ty === 0 || L.grid[ty - 1][tx] !== 10;
             const pair = isTop
@@ -547,7 +667,19 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     for (const e of L.enemies) {
       const sx = e.x - cx;
       if (sx < -40 || sx > W + 40) continue;
-      if (e.type === 'void_skater') {
+      if (e.type === 'void_logger' && i3) {
+        if (!e.alive) {
+          if (e.splatT > 0) i3.drawVoidLogger(ctx, 'splat_hit', 0, sx, e.y, e.vx < 0);
+        } else {
+          i3.drawVoidLogger(ctx, 'patrol', tick * 0.16, sx, e.y, e.vx < 0);
+        }
+      } else if (e.type === 'void_sludge' && i2) {
+        if (!e.alive) {
+          if (e.splatT > 0) i2.drawSludgeMonster(ctx, 'splat_dissolve', 0, sx, e.y, e.vx < 0);
+        } else {
+          i2.drawSludgeMonster(ctx, 'patrol', tick * 0.14, sx, e.y, e.vx < 0);
+        }
+      } else if (e.type === 'void_skater') {
         if (!e.alive) {
           if (e.splatT > 0) i1.drawVoidSkater(ctx, 'splat_dissolve', 0, sx, e.y, e.vx < 0);
         } else if (e.spawnT > 0) {
@@ -583,8 +715,8 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
       ctx.fillStyle = pt.c;
       ctx.fillRect(Math.round(pt.x - cx), Math.round(pt.y), 3, 3);
     }
-    for (const pop of popups) {
-      drawTextShadow(ctx, pop.text, Math.round(pop.x - cx - pop.text.length * 3), Math.round(pop.y), pop.color, 1);
+    for (const { pop: pop, y: py_ } of layoutPopups(popups.map((q) => ({ ...q, x: q.x - cx })))) {
+      drawTextShadow(ctx, pop.text, Math.round(pop.x - cx - pop.text.length * 3), Math.round(py_), pop.color, 1);
     }
 
     // 10. Context tip banner
@@ -615,6 +747,10 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
       drawTextShadow(ctx, quoteBox.text, 136, 62, PAL.yellow, 1);
     }
 
+    if (glitchFlashT > 0) {
+      ctx.fillStyle = 'rgba(92,255,59,' + (glitchFlashT / 56).toFixed(2) + ')';
+      for (let gy = 0; gy < H; gy += 6) ctx.fillRect(0, gy, W, 2);
+    }
     ctx.restore();
   }
 
