@@ -241,7 +241,7 @@ function drawArena(ctx, view) {
     ctx.fillRect(px - 2, py - 2, 1, 20);
     ctx.fillRect(px + 17, py - 2, 1, 20);
   }
-  drawSprite(ctx, spr, px - 12, py - 12 + bob);
+  drawSprite(ctx, spr, px - 16, py - 16 + bob);
 
   if (!game.alive) {
     ctx.fillStyle = C.mag;
