@@ -21,6 +21,7 @@ ctx.imageSmoothingEnabled = false;
 sctx.imageSmoothingEnabled = false;
 
 let roundMode = false;
+globalThis.__SK8_ROUND = false;
 
 /* ----------------------------------------------------------------- INPUT */
 const keys = {};
@@ -68,7 +69,13 @@ screen.addEventListener('pointerdown', (e) => {
   const r = screen.getBoundingClientRect();
   const nx = (e.clientX - r.left) / r.width;
   const ny = (e.clientY - r.top) / r.height;
-  clickQueue.push({ x: nx * W, y: ny * H });
+  if (roundMode) {
+    // Round present(): canvas is scaled by ROUND/H and centred (ox negative), so invert that.
+    const sc = ROUND / H, dw = Math.round(W * sc), ox = Math.round((ROUND - dw) / 2);
+    clickQueue.push({ x: (nx * ROUND - ox) / sc, y: (ny * ROUND) / sc });
+  } else {
+    clickQueue.push({ x: nx * W, y: ny * H });
+  }
 });
 
 // Handheld bezel buttons
@@ -78,7 +85,7 @@ for (const el of document.querySelectorAll('[data-btn]')) {
     e.preventDefault(); unlockAudio();
     el.classList.add('pressed');
     if (b === 'mute') { toggleMute(); return; }
-    if (b === 'bezel') { document.body.classList.toggle('bezel-on'); fitViewport(); return; }
+    if (b === 'bezel') { bezelManual = true; document.body.classList.toggle('bezel-on'); fitViewport(); return; }
     if (b === 'screen') { toggleScreenMode(); return; }
     if (!touch[b]) touchPressed[b] = true;
     touch[b] = true;
@@ -96,7 +103,7 @@ for (const el of document.querySelectorAll('[data-btn]')) {
 }
 
 const bezelBtn = document.getElementById('bezelToggle');
-if (bezelBtn) bezelBtn.addEventListener('click', () => { document.body.classList.toggle('bezel-on'); fitViewport(); });
+if (bezelBtn) bezelBtn.addEventListener('click', () => { bezelManual = true; document.body.classList.toggle('bezel-on'); fitViewport(); });
 
 // Gamepad polling
 const prevGp = {};
@@ -134,6 +141,7 @@ function clearPressed() {
 /* ----------------------------------------------------------- SCREEN FIT */
 function toggleScreenMode() {
   roundMode = !roundMode;
+  globalThis.__SK8_ROUND = roundMode;
   document.body.classList.toggle('round-mode', roundMode);
   screen.width = roundMode ? ROUND : W;
   screen.height = roundMode ? ROUND : H;
@@ -146,7 +154,17 @@ function toggleScreenMode() {
   fitViewport();
 }
 
+// Small handheld viewports (e.g. 480x320): start with the bezel OFF so the game renders near 1:1.
+// Once the player toggles the bezel manually, their choice is respected.
+let bezelManual = false;
+function autoBezelForViewport() {
+  if (bezelManual) return;
+  const small = window.innerWidth <= 640 || window.innerHeight <= 380;
+  document.body.classList.toggle('bezel-on', !small);
+}
+
 function fitViewport() {
+  autoBezelForViewport();
   const stage = document.getElementById('stage');
   if (!stage) return;
   const bezelOn = document.body.classList.contains('bezel-on');
@@ -164,6 +182,7 @@ const state = {
   charIdx: 0,     // 0 = Chipee (default), 1 = Dead Shift, 2 = Squatch
   stageIdx: 0,    // 0='1-1', 1='1-2', 2='1-3', 3='1-4'
   galleryIdx: 0,
+  galleryReturn: 'issues', // screen to return to when leaving the Art Pack Gallery
   score: 0,
   tokens: 0,
   lives: 3,
@@ -235,7 +254,7 @@ function update() {
     if (inp.hit('left')) { state.charIdx = (state.charIdx + ROSTER.length - 1) % ROSTER.length; sfx.ui(); }
     if (inp.hit('right')) { state.charIdx = (state.charIdx + 1) % ROSTER.length; sfx.ui(); }
     if (inp.hit('issues')) { state.scene = 'issues'; sfx.ui(); }
-    if (inp.hit('gallery')) { state.scene = 'gallery'; sfx.ui(); }
+    if (inp.hit('gallery')) { state.galleryReturn = 'title'; state.scene = 'gallery'; sfx.ui(); }
     if (inp.hit('start') || inp.hit('ollie')) { sfx.ui(); startCampaign(); }
     for (const c of clickQueue) {
       if (c.y >= 170 && c.y <= 232) {
@@ -243,15 +262,21 @@ function update() {
         else if (c.x < 295) state.charIdx = 1;
         else state.charIdx = 2;
         sfx.ui();
+      } else if (roundMode) {
+        if (c.x >= 150 && c.x <= 330) {
+          if (c.y >= 236 && c.y < 254) { sfx.ui(); startCampaign(); }
+          else if (c.y >= 254 && c.y < 272) { sfx.ui(); state.scene = 'issues'; }
+          else if (c.y >= 272 && c.y <= 290) { sfx.ui(); state.galleryReturn = 'title'; state.scene = 'gallery'; }
+        }
       } else if (c.y >= 246 && c.y <= 284) {
         if (c.x < 210) { sfx.ui(); startCampaign(); }
         else if (c.x < 350) { sfx.ui(); state.scene = 'issues'; }
-        else { sfx.ui(); state.scene = 'gallery'; }
+        else { sfx.ui(); state.galleryReturn = 'title'; state.scene = 'gallery'; }
       }
     }
   } else if (state.scene === 'issues') {
     if (inp.hit('pause') || inp.hit('select')) { state.scene = 'title'; sfx.ui(); }
-    if (inp.hit('gallery')) { state.scene = 'gallery'; sfx.ui(); }
+    if (inp.hit('gallery')) { state.galleryReturn = 'issues'; state.scene = 'gallery'; sfx.ui(); }
     if (inp.hit('left')) { state.stageIdx = (state.stageIdx + 3) % 4; sfx.ui(); }
     if (inp.hit('right')) { state.stageIdx = (state.stageIdx + 1) % 4; sfx.ui(); }
     if (inp.hit('digit1')) { state.lives = 3; startStage(0, false); }
@@ -260,20 +285,26 @@ function update() {
     if (inp.hit('digit4')) { state.lives = 3; startStage(3, false); }
     if (inp.hit('start') || inp.hit('ollie')) { state.lives = 3; startStage(state.stageIdx, false); }
     for (const c of clickQueue) {
+      if (roundMode) {
+        const G = ROUND_ISSUE_CARDS;
+        for (let i = 0; i < 4; i++) {
+          const sx = G.x0 + (i % 2) * (G.w + G.gap), sy = G.y0 + Math.floor(i / 2) * (G.h + G.rowGap);
+          if (c.x >= sx && c.x <= sx + G.w && c.y >= sy && c.y <= sy + G.h) { sfx.ui(); state.lives = 3; startStage(i, false); }
+        }
       // Stage jump cards at y=74..132
-      if (c.y >= 72 && c.y <= 136) {
+      } else if (c.y >= 72 && c.y <= 136) {
         const idx = Math.floor((c.x - 16) / 112);
         if (idx >= 0 && idx < 4) { sfx.ui(); state.lives = 3; startStage(idx, false); }
       } else if (c.y >= 286) {
         if (c.x < 240) { sfx.ui(); state.scene = 'title'; }
-        else { sfx.ui(); state.scene = 'gallery'; }
+        else { sfx.ui(); state.galleryReturn = 'issues'; state.scene = 'gallery'; }
       }
     }
   } else if (state.scene === 'gallery') {
     const count = 6;
     if (inp.hit('left')) { state.galleryIdx = (state.galleryIdx + count - 1) % count; sfx.ui(); }
     if (inp.hit('right') || inp.hit('ollie')) { state.galleryIdx = (state.galleryIdx + 1) % count; sfx.ui(); }
-    if (inp.hit('pause') || inp.hit('select') || inp.hit('start')) { state.scene = 'issues'; sfx.ui(); }
+    if (inp.hit('pause') || inp.hit('select') || inp.hit('start')) { state.scene = state.galleryReturn === 'title' ? 'title' : 'issues'; sfx.ui(); }
     if (clickQueue.length) { state.galleryIdx = (state.galleryIdx + 1) % count; sfx.ui(); }
   } else if (state.scene === 'cutscene') {
     if (activeCutscene) activeCutscene.update(inp);
@@ -316,7 +347,7 @@ function drawTitle() {
   }
 
   // Issue 001 Subtitle + Fragment Ledger Pill
-  drawTextShadow(ctx, 'ISSUE 001 - THE SHATTERING OF THE PRISM CORE', 78, 86, PAL.cyan, 1);
+  drawTextShadow(ctx, 'ISSUE 001 - THE SHATTERING OF THE PRISM CORE', roundMode ? Math.round(W / 2) : 78, 86, PAL.cyan, '#07060d', 1, roundMode ? 'center' : 'left');
   ctx.fillStyle = 'rgba(7,6,13,0.88)';
   ctx.fillRect(140, 102, 200, 18);
   ctx.strokeStyle = PAL.magenta; ctx.lineWidth = 1;
@@ -330,19 +361,23 @@ function drawTitle() {
   // Skater Roster Selector (Chipee default, Dead Shift, Squatch)
   drawTextShadow(ctx, 'SELECT SKATER (LEFT / RIGHT)', 152, 136, PAL.white, 1);
   ROSTER.forEach((ch, idx) => {
-    const bx = 66 + idx * 124, by = 152;
+    // Round mode: narrower cards pulled inward so the outer cards stay inside the circle
+    const cw = roundMode ? 88 : 106;
+    const bx = roundMode ? 104 + idx * 94 : 66 + idx * 124, by = 152;
+    const chh = roundMode ? 66 : 74;
     const sel = idx === state.charIdx;
     ctx.fillStyle = sel ? 'rgba(34,20,66,0.95)' : 'rgba(12,8,24,0.82)';
-    ctx.fillRect(bx, by, 106, 74);
+    ctx.fillRect(bx, by, cw, chh);
     ctx.strokeStyle = sel ? ch.accent : '#3a2a66';
     ctx.lineWidth = sel ? 2 : 1;
-    ctx.strokeRect(bx, by, 106, 74);
+    ctx.strokeRect(bx, by, cw, chh);
     const sh = ART.sheets[ch.id];
-    drawFrame(ctx, sh, sel ? 'skate' : 'idle', bx + 29, by + 4, false, state.tick / 8);
-    drawTextShadow(ctx, ch.name, bx + Math.round((106 - textWidth(ch.name)) / 2), by + 56, sel ? ch.accent : PAL.white, 1);
+    drawFrame(ctx, sh, sel ? 'skate' : 'idle', bx + Math.round(cw / 2) - 24, by + 4, false, state.tick / 8);
+    drawTextShadow(ctx, ch.name, bx + Math.round((cw - textWidth(ch.name)) / 2), by + (roundMode ? 54 : 56), sel ? ch.accent : PAL.white, 1);
   });
   const activeCh = currentChar();
-  drawTextShadow(ctx, activeCh.role, Math.round((W - textWidth(activeCh.role)) / 2), 234, activeCh.accent, 1);
+  // Round mode: role line sits between the cards and the stacked buttons (no overlap)
+  drawTextShadow(ctx, activeCh.role, Math.round((W - textWidth(activeCh.role)) / 2), roundMode ? 223 : 234, activeCh.accent, 1);
 
   // Action Buttons
   const drawBtn = (x, y, w, label, color) => {
@@ -352,6 +387,22 @@ function drawTitle() {
     ctx.strokeRect(x, y, w, 26);
     drawTextShadow(ctx, label, x + Math.round((w - textWidth(label)) / 2), y + 9, color, 1);
   };
+  if (roundMode) {
+    // Stacked, narrow buttons kept inside the circle (safe x ~100..380 at these rows)
+    const rb = (y, label, color) => {
+      ctx.fillStyle = 'rgba(7,6,13,0.92)';
+      ctx.fillRect(150, y, 180, 16);
+      ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.strokeRect(150, y, 180, 16);
+      drawTextShadow(ctx, label, Math.round(W / 2), y + 5, color, '#07060d', 1, 'center');
+    };
+    // Buttons start at 236 so the tagline (y 223..230) has clear air above the first border
+    rb(236, 'ENTER: PLAY ISSUE 1', PAL.lime);
+    rb(254, 'L: STAGE SELECT', PAL.cyan);
+    rb(272, 'G: ART PACK', PAL.magenta);
+    drawTextShadow(ctx, `V: ROUND - M: ${isMuted() ? 'MUTED' : 'AUDIO ON'}`, Math.round(W / 2), 293, '#8f7fd0', '#07060d', 1, 'center');
+    return;
+  }
   drawBtn(26, 254, 172, 'ENTER: PLAY ISSUE 1', PAL.lime);
   drawBtn(208, 254, 134, 'L: STAGE SELECT', PAL.cyan);
   drawBtn(352, 254, 102, 'G: ART PACK', PAL.magenta);
@@ -359,7 +410,52 @@ function drawTitle() {
   drawTextShadow(ctx, `16/16 ISSUE 1 ASSETS LOADED - V: ROUND MODE - M: ${isMuted() ? 'MUTED' : 'AUDIO ON'}`, 36, 294, '#8f7fd0', 1);
 }
 
+// Round AMOLED Issue Select: compact, centred layout inside the circular safe zone.
+const ROUND_ISSUE_CARDS = { x0: 112, w: 124, gap: 8, y0: 70, h: 48, rowGap: 4 };
+function drawRoundIssues() {
+  const cx = Math.round(W / 2);
+  ctx.fillStyle = PAL.void;
+  ctx.fillRect(0, 0, W, H);
+  drawTextShadow(ctx, 'ISSUE SELECT', cx, 38, PAL.lime, '#07060d', 1, 'center');
+  drawTextShadow(ctx, `FRAGMENTS: ${state.fragments}/8`, cx, 52, PAL.yellow, '#07060d', 1, 'center');
+
+  const G = ROUND_ISSUE_CARDS;
+  const stages = CAMPAIGN_ISSUES[0].stages;
+  stages.forEach((st, i) => {
+    const sx = G.x0 + (i % 2) * (G.w + G.gap);
+    const sy = G.y0 + Math.floor(i / 2) * (G.h + G.rowGap);
+    const sel = i === state.stageIdx;
+    ctx.fillStyle = sel ? '#2a1a4e' : '#0d091c';
+    ctx.fillRect(sx, sy, G.w, G.h);
+    ctx.strokeStyle = sel ? PAL.yellow : (st.drained ? PAL.magenta : PAL.cyan);
+    ctx.lineWidth = sel ? 2 : 1;
+    ctx.strokeRect(sx, sy, G.w, G.h);
+    const mx = sx + Math.round(G.w / 2);
+    const shortMode = st.mode.replace('MODE_', '').replace(/_/g, ' ');
+    const shortLabel = ['FESTIVAL', 'TRICK JAM', 'VOID PLAZA', 'RAIL ESCAPE'][i];
+    drawTextShadow(ctx, `${st.id}  KEY ${i + 1}`, mx, sy + 5, sel ? PAL.yellow : PAL.white, '#07060d', 1, 'center');
+    drawTextShadow(ctx, shortMode, mx, sy + 19, st.drained ? PAL.magenta : PAL.cyan, '#07060d', 1, 'center');
+    drawTextShadow(ctx, shortLabel, mx, sy + 33, PAL.white, '#07060d', 1, 'center');
+  });
+
+  // Issues 002-004: narrow centred rows
+  const rw = 230, rx = cx - Math.round(rw / 2);
+  CAMPAIGN_ISSUES.slice(1).forEach((iss, i) => {
+    const iy = 178 + i * 22;
+    ctx.fillStyle = '#0e0a1a';
+    ctx.fillRect(rx, iy, rw, 19);
+    ctx.strokeStyle = '#3a2a66'; ctx.lineWidth = 1;
+    ctx.strokeRect(rx, iy, rw, 19);
+    const short = iss.title.split(' - ').pop();
+    drawTextShadow(ctx, `${iss.code.replace('ISSUE ', '')} ${short}`, rx + 6, iy + 6, iss.accent, 1);
+    drawTextShadow(ctx, 'COMING NEXT', rx + rw - 6 - textWidth('COMING NEXT'), iy + 6, '#7a6aa0', 1);
+  });
+
+  drawTextShadow(ctx, 'ENTER: JUMP - G: GALLERY - ESC: TITLE', cx, 252, PAL.cyan, '#07060d', 1, 'center');
+}
+
 function drawIssues() {
+  if (roundMode) { drawRoundIssues(); return; }
   ctx.fillStyle = PAL.void;
   ctx.fillRect(0, 0, W, H);
   drawTextShadow(ctx, 'SK8 SPL@ - CAMPAIGN ISSUE SELECT', 120, 12, PAL.lime, 1);
@@ -383,9 +479,9 @@ function drawIssues() {
     ctx.lineWidth = sel ? 2 : 1;
     ctx.strokeRect(sx, sy, 104, 68);
     drawTextShadow(ctx, st.id, sx + 8, sy + 8, sel ? PAL.yellow : PAL.white, 1);
-    const shortMode = st.mode.replace('MODE_', '');
+    const shortMode = st.mode.replace('MODE_', '').replace(/_/g, ' ');
     drawTextShadow(ctx, shortMode, sx + 8, sy + 22, st.drained ? PAL.magenta : PAL.cyan, 1);
-    const shortLabel = ['FESTIVAL', 'HALFPIPE', 'VOID PLAZA', 'RAIL ESCAPE'][i];
+    const shortLabel = ['FESTIVAL', 'TRICK JAM', 'VOID PLAZA', 'RAIL ESCAPE'][i];
     drawTextShadow(ctx, shortLabel, sx + 8, sy + 38, PAL.white, 1);
     drawTextShadow(ctx, `KEY ${i + 1}`, sx + 8, sy + 54, PAL.lime, 1);
   });
@@ -427,7 +523,36 @@ function drawGallery() {
   drawTextShadow(ctx, 'LEFT/RIGHT/CLICK: NEXT - ENTER/ESC: BACK', 100, H - 18, PAL.yellow, 1);
 }
 
+// Round AMOLED: the 480x320 frame is scaled to fill the 466 circle's height, so the outer
+// ~80px on each side (and the extreme top/bottom rows) fall outside the visible circle.
+// Draw a compact, centred HUD inside the circular safe zone instead.
+function drawRoundHUD() {
+  const st = CAMPAIGN_ISSUES[0].stages[state.stageIdx];
+  const ch = currentChar();
+  const modeLabel = st.mode.replace('MODE_', '').replace(/_/g, ' ');
+  ctx.fillStyle = 'rgba(7,6,13,0.84)';
+  ctx.fillRect(132, 34, 216, 45);
+  ctx.strokeStyle = st.drained ? PAL.magenta : PAL.lime; ctx.lineWidth = 1;
+  ctx.fillRect(132, 78, 216, 1);
+
+  I1.drawPortrait(ctx, ch.portraitIdx, 138, 39, 1);
+  drawTextShadow(ctx, `SCORE ${String(state.score).padStart(6, '0')}`, 168, 40, PAL.white, 1);
+  drawTextShadow(ctx, `LIVES ${state.lives}`, 168, 52, PAL.lime, 1);
+  drawTextShadow(ctx, `STAGE ${st.id}`, 262, 40, st.drained ? PAL.magenta : PAL.cyan, 1);
+  drawTextShadow(ctx, modeLabel, 262, 52, PAL.yellow, 1);
+
+  // FRAG sits on its own row below the mode label (mode label y 52..59, FRAG y 68..75)
+  const fragTxt = `FRAG ${state.fragments}/8`;
+  const fw = textWidth(fragTxt) + 10;
+  I1.drawFragment(ctx, 2, Math.round(W / 2 - fw / 2), 68, 1);
+  drawTextShadow(ctx, fragTxt, Math.round(W / 2 - fw / 2) + 10, 68, PAL.magenta, 1);
+
+  const combo = activeMode && activeMode.getCombo ? activeMode.getCombo() : 1;
+  if (combo > 1) drawTextShadow(ctx, `x${combo}`, 318, 68, PAL.yellow, 1);
+}
+
 function drawHUD() {
+  if (roundMode) { drawRoundHUD(); return; }
   const st = CAMPAIGN_ISSUES[0].stages[state.stageIdx];
   const ch = currentChar();
   ctx.fillStyle = 'rgba(7,6,13,0.82)';
@@ -440,7 +565,7 @@ function drawHUD() {
   drawTextShadow(ctx, `LIVES ${state.lives}`, 36, 17, PAL.lime, 1);
 
   drawTextShadow(ctx, `STAGE ${st.id}`, 178, 6, st.drained ? PAL.magenta : PAL.cyan, 1);
-  drawTextShadow(ctx, st.mode.replace('MODE_', ''), 178, 17, PAL.yellow, 1);
+  drawTextShadow(ctx, st.mode.replace('MODE_', '').replace(/_/g, ' '), 178, 17, PAL.yellow, 1);
 
   const combo = activeMode && activeMode.getCombo ? activeMode.getCombo() : 1;
   if (combo > 1) {
@@ -459,7 +584,7 @@ function drawOverlay(title, line1, line2, color = PAL.yellow) {
   ctx.fillRect(74, 96, W - 148, 118);
   ctx.strokeStyle = color; ctx.lineWidth = 2;
   ctx.strokeRect(74, 96, W - 148, 118);
-  drawTextShadow(ctx, title, Math.round((W - textWidth(title) * 2) / 2), 114, color, 2);
+  drawTextShadow(ctx, title, Math.round(W / 2), 114, color, '#07060d', 2, 'center');
   drawTextShadow(ctx, line1, Math.round((W - textWidth(line1)) / 2), 152, PAL.white, 1);
   drawTextShadow(ctx, line2, Math.round((W - textWidth(line2)) / 2), 174, PAL.cyan, 1);
 }
@@ -497,6 +622,20 @@ function render() {
     const sc = I1.images['scene_04_rooftop_vow.png'];
     if (sc) ctx.drawImage(sc, 0, 0);
     drawOverlay('ISSUE 001 CLEAR!', `SCORE: ${state.score} - FRAGMENTS: 0 / 8`, 'NEXT UP: ISSUE 002 - THE GRIND REAPER', PAL.lime);
+    if (roundMode) {
+      // The baked-in dialogue box on scene_04 (x 77..402, y 249..296) clips at the bottom of the
+      // circle: hide it and redraw a compact caption higher up inside the circular safe area.
+      ctx.fillStyle = '#07060d';
+      ctx.fillRect(70, 240, 340, 80);
+      ctx.fillStyle = '#0a0816';
+      ctx.fillRect(140, 219, 200, 40);
+      ctx.strokeStyle = PAL.lime; ctx.lineWidth = 1;
+      ctx.strokeRect(140, 219, 200, 40);
+      const cx = Math.round(W / 2);
+      drawTextShadow(ctx, 'CHIPEE:', cx, 223, PAL.lime, '#07060d', 1, 'center');
+      drawTextShadow(ctx, "LET'S BRING THE COLOUR BACK.", cx, 233, PAL.white, '#07060d', 1, 'center');
+      drawTextShadow(ctx, 'LEVEL 2 - MIDNIGHT CITY', cx, 245, PAL.yellow, '#07060d', 1, 'center');
+    }
   }
   present();
 }
@@ -530,7 +669,7 @@ async function boot() {
     }),
     jumpStage: (idx) => { state.lives = 3; startStage(idx, false); },
     openIssues: () => { sfx.grindStop(); state.scene = 'issues'; },
-    openGallery: (idx = 0) => { sfx.grindStop(); state.galleryIdx = idx; state.scene = 'gallery'; },
+    openGallery: (idx = 0) => { sfx.grindStop(); state.galleryIdx = idx; state.galleryReturn = state.scene === 'title' ? 'title' : (state.scene === 'gallery' ? state.galleryReturn : 'issues'); state.scene = 'gallery'; },
     playCutscene: (kind) => { sfx.grindStop(); state.scene = 'cutscene'; activeCutscene = createCutscene(kind, () => { state.scene = 'issues'; }); },
     toggleRound: () => toggleScreenMode(),
   };
