@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+  --void: #000000;
+  --night: #100821;
+  --uv: #6b1cd6;
+  --bone: #f7f3e7;
+  --cyan: #18e7ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--void);
+  color: var(--bone);
+  font-family: "Courier New", Courier, monospace;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 50% 20%, #21104a 0%, #100821 42%, #000000 78%);
+}
+
+#stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #000;
+  touch-action: none;
+  box-shadow: 0 0 0 2px #6b1cd6;
+}
+
+#help {
+  margin: 0 16px 16px;
+  color: #bdbaad;
+  font-size: 12px;
+  text-align: center;
+}
