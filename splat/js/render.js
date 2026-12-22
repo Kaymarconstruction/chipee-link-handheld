@@ -3,6 +3,7 @@ import { charged, currentScore } from "./game.js";
 import { drawText, drawTextCentered } from "./font.js";
 import { leaderSprite, splatSprite } from "./assets.js";
 import { bestScore, loadScores } from "./scores.js";
+import { drawSelectV2, selectV2Cards, selectV2Layout } from "./select_v2.js";
 
 const C = {
   void: "#000000",
@@ -102,6 +103,11 @@ function maskRound(ctx, arena) {
 
 function drawSelect(ctx, view) {
   const { arena, arenaId, images, selected, bestFlash } = view;
+  const v2 = selectV2Layout(arenaId, view.coreEmbed);
+  if (v2) {
+    drawSelectV2(ctx, v2, view);
+    return;
+  }
   drawStars(ctx, arena);
   drawTextCentered(ctx, "SPL@ TRAIL", arena.width / 2, arenaId === "round" ? 48 : 16, C.cyan, arenaId === "round" ? 2 : 3);
   drawTextCentered(ctx, "PICK YOUR SKATER", arena.width / 2, arenaId === "round" ? 72 : 46, C.magLight, 1);
@@ -138,7 +144,9 @@ function drawSelect(ctx, view) {
   void bestFlash;
 }
 
-export function characterCards(arenaId) {
+export function characterCards(arenaId, coreEmbed = false) {
+  const v2 = selectV2Layout(arenaId, coreEmbed);
+  if (v2) return selectV2Cards(v2);
   if (arenaId === "round") {
     return [
       { x: 118, y: 96, w: 108, h: 118 },
@@ -155,8 +163,8 @@ export function characterCards(arenaId) {
   ];
 }
 
-export function hitCard(arenaId, x, y) {
-  return characterCards(arenaId).findIndex((c) => x >= c.x && y >= c.y && x < c.x + c.w && y < c.y + c.h);
+export function hitCard(arenaId, x, y, coreEmbed = false) {
+  return characterCards(arenaId, coreEmbed).findIndex((c) => x >= c.x && y >= c.y && x < c.x + c.w && y < c.y + c.h);
 }
 
 export function hitScreenToggle(arenaId, x, y) {

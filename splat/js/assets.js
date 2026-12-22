@@ -1,4 +1,8 @@
 const FILES = {
+  select_chipee: "assets/select_chipee.png",
+  select_dead_shift: "assets/select_dead_shift.png",
+  select_squatch: "assets/select_squatch.png",
+  select_stardust: "assets/select_stardust.png",
   leader_chipee_right: "assets/preview/leader_chipee_right.png",
   leader_chipee_left: "assets/preview/leader_chipee_left.png",
   leader_dead_shift_right: "assets/preview/leader_dead_shift_right.png",

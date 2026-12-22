@@ -15,6 +15,7 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
 const params = new URLSearchParams(location.search);
+const coreEmbed = params.get("embed") === "core";
 const view = {
   arenaId: params.get("screen") === "round" ? "round" : "landscape",
   arena: null,
@@ -24,6 +25,7 @@ const view = {
   game: null,
   lastResult: null,
   flashWalls: false,
+  coreEmbed,
 };
 
 view.arena = ARENAS[view.arenaId];
@@ -42,15 +44,35 @@ const keys = {
 let last = performance.now();
 let pointer = null;
 
+// Core select screen: dedicated 640x332 canvas shown at 3x (1920x996) under the 84 px shell header.
+function coreSelectActive() {
+  return coreEmbed && view.arenaId !== "round" && view.screen === "select";
+}
+
 function fitCanvas() {
   const arena = view.arena;
+  if (coreSelectActive()) {
+    if (canvas.width !== 640 || canvas.height !== 332) {
+      canvas.width = 640;
+      canvas.height = 332;
+    }
+    canvas.style.setProperty("width", "1920px", "important");
+    canvas.style.setProperty("height", "996px", "important");
+    canvas.style.setProperty("max-width", "none", "important");
+    canvas.style.setProperty("aspect-ratio", "auto", "important");
+    canvas.style.setProperty("image-rendering", "pixelated", "important");
+    return;
+  }
+  if (coreEmbed) {
+    for (const p of ["width", "height", "max-width", "aspect-ratio", "image-rendering"]) canvas.style.removeProperty(p);
+  }
   canvas.width = arena.width;
   canvas.height = arena.height;
   const maxW = Math.max(160, window.innerWidth - 24);
   const maxH = Math.max(160, window.innerHeight - 64);
   const scale = Math.max(1, Math.floor(Math.min(maxW / arena.width, maxH / arena.height)));
-  canvas.style.width = `${arena.width * scale}px`;
-  canvas.style.height = `${arena.height * scale}px`;
+  canvas.style.width = arena.width * scale + "px";
+  canvas.style.height = arena.height * scale + "px";
 }
 
 function setArena(id) {
@@ -97,7 +119,7 @@ function onPointerDown(event) {
   pointer = { ...p, x0: p.x, y0: p.y, t: performance.now() };
 
   if (view.screen === "select") {
-    const card = hitCard(view.arenaId, p.x, p.y);
+    const card = hitCard(view.arenaId, p.x, p.y, coreEmbed);
     if (card >= 0) {
       view.selected = CHARACTERS[card].id;
       startRun();
@@ -148,6 +170,7 @@ function frame(now) {
     tick(view.game, dt);
     if (!view.game.alive) finishRun();
   }
+  if (coreEmbed) fitCanvas();
   if (view.images) render(ctx, view);
   requestAnimationFrame(frame);
 }
@@ -197,7 +220,7 @@ window.SplatTrail = {
   startRun,
   setArena,
   snapshot: () => (view.game ? snapshot(view.game) : null),
-  cards: () => characterCards(view.arenaId),
+  cards: () => characterCards(view.arenaId, coreEmbed),
 };
 
 fitCanvas();
