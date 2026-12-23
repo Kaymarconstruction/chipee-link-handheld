@@ -1,0 +1,7 @@
+2500|01_lock|
+1500|02_menu|document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));
+1500|03_apps|(document.querySelector('[data-go="apps"]')||{}).click && document.querySelector('[data-go="apps"]').click();
+16000|04_crypto_agents|(document.querySelector('#crypto-open')||{}).click && document.querySelector('#crypto-open').click();
+1500|05_crypto_squatch|(function(){var d=document.querySelector('#crypto-frame').contentDocument; d.querySelector('.agent[data-sk=AEGIS]').click();})();
+1500|06_crypto_positions|(function(){var d=document.querySelector('#crypto-frame').contentDocument; d.querySelector('#superBack').click(); d.querySelector('.tab[data-v=positions]').click();})();
+1500|07_menu|(document.querySelector('#menu-btn')||{}).click && document.querySelector('#menu-btn').click();
