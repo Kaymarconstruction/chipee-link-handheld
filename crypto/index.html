@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRYPTO / SENTINEL - read only</title>
+<style>
+/* PB-44: read-only port of the Kaymar crypto agent (kaymar-crypto-agent backend) and the
+   Sentinel system (Lovable frontend exact-screen-capture-27: HQ with SENTINEL, NEXUS, NOVA, AEGIS).
+   GET requests to public read-only backend endpoints only. No trading controls. */
+:root{--bg:#07050f;--panel:#120d26;--card:#1a1333;--line:#3b2f5e;--cyan:#3ff5ff;--mag:#ff3fd0;--lime:#6dff4a;--yellow:#ffe040;--orange:#ff9f1c;--red:#ff4f6d;--muted:#8f86b8;--txt:#efe9ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Pixelify Sans','Segoe UI',system-ui,sans-serif;overflow:hidden}
+body.core{overflow:auto}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line);background:linear-gradient(#140d2c,#0a0714)}
+header h1{margin:0;font-size:13px;letter-spacing:.5px;color:var(--yellow);white-space:nowrap}
+.tabs{display:flex;gap:4px;flex:1;justify-content:center}
+.tab{font:inherit;font-size:12px;padding:3px 7px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+.tab.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 8px rgba(63,245,255,.35)}
+.back{font:inherit;font-size:12px;padding:3px 10px;border-radius:12px;border:1px solid var(--mag);background:rgba(60,10,50,.6);color:#ffd6f5;cursor:pointer}
+#link{font-size:10px;white-space:nowrap}
+body:not(.core) #link{display:none}   /* handheld: no room; footer shows update time */
+.ok{color:var(--lime)} .bad{color:var(--orange)} .muted{color:var(--muted)}
+main{flex:1;min-height:0;padding:6px 8px;overflow:hidden;position:relative}
+.view{display:none;height:100%} .view.on{display:block}
+.agents{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:100%}
+.agent{border:1px solid var(--c);border-radius:10px;background:linear-gradient(180deg,rgba(30,20,60,.9),rgba(8,6,18,.95));padding:5px 8px;overflow:hidden;position:relative}
+.agent h2{margin:0;font-size:14px;color:var(--c);letter-spacing:1px}
+.agent .role{font-size:10px;color:var(--muted);margin-bottom:2px}
+.kv{display:flex;justify-content:space-between;gap:6px;font-size:11px;line-height:1.3}
+.kv b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
+.kv span{color:var(--muted)} .kv b{font-weight:600;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;height:100%}
+.panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 8px;overflow:hidden}
+.panel h3{margin:0 0 4px;font-size:12px;letter-spacing:1px;color:var(--cyan)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:2px 4px;text-align:left;border-bottom:1px solid rgba(90,67,160,.35)}
+th{color:var(--muted);font-weight:500}
+.pos{color:var(--lime)} .neg{color:var(--red)}
+.big{font-size:20px;color:#fff}
+footer{font-size:10px;color:var(--muted);padding:2px 8px 4px;display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);white-space:nowrap}
+footer span{overflow:hidden;text-overflow:ellipsis}
+.scroll{overflow:auto;height:calc(100% - 20px)}
+/* Core (Duet 5) layout: larger type, 4 agents in a row */
+body.core header h1{font-size:30px} body.core .tab{font-size:22px;padding:8px 18px;border-radius:16px}
+body.core main{padding:18px 24px} body.core .agent{padding:16px 20px;border-radius:18px}
+body.core .agent h2{font-size:32px} body.core .agent .role{font-size:18px;margin-bottom:10px}
+body.core .kv{font-size:22px;line-height:1.6} body.core .agents{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;gap:18px}
+body.core .panel{padding:16px 20px;border-radius:18px} body.core .panel h3{font-size:24px}
+body.core table{font-size:22px} body.core td,body.core th{padding:6px 8px} body.core .big{font-size:44px}
+body.core footer{font-size:16px;padding:8px 24px} body.core #link{font-size:20px}
+body.core .grid2{gap:18px}
+/* PB-44 skaters: the four agents shown as the four Spl@ Trail skaters (existing select art, unchanged pixels).
+   Handheld 480x320: skater head + shoulders beside the name. Core: full skater standing in the empty lower card area. */
+.agent .sk{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.agent .sk.full{display:none}
+.agent .skbox{position:absolute;right:6px;top:4px;width:42px;height:34px;overflow:hidden;pointer-events:none}
+.agent .skbox .sk{width:42px;height:auto;margin:0 auto}
+.agent h2 .skater{font-size:9px;color:var(--muted);letter-spacing:0;margin-left:5px}
+.agent .role{padding-right:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.core .agent .skbox{display:none}
+body.core .agent .sk.full{display:block;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:46%;width:auto;pointer-events:none}
+body.core .agent h2 .skater{display:block;font-size:18px;margin:4px 0 0;color:var(--c);opacity:.85}
+body.core .agent .role{padding-right:0}
+/* PB-44 supervisor: read-only per-skater status view. Tap a skater card to open it. No controls. */
+.agent{cursor:pointer}
+.agent .tap{position:absolute;right:6px;bottom:3px;font-size:8px;color:var(--muted);letter-spacing:.5px;pointer-events:none}
+.super{height:100%;display:flex;flex-direction:column;border:1px solid var(--c,var(--line));border-radius:10px;background:var(--panel);padding:5px 8px;overflow:hidden}
+.super .sh{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.super .sh img{height:30px;width:auto;image-rendering:pixelated}
+.super .sh h2{margin:0;font-size:14px;color:var(--c);letter-spacing:1px}
+.super .sh .role{font-size:10px;color:var(--muted)}
+.pill{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--lime)} .pill.watch{color:var(--yellow)} .pill.alert{color:var(--red)} .pill.na{color:var(--muted)}
+.sback{font:inherit;font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+.super .cols{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;flex:1;min-height:0}
+.super .cols>div{overflow:auto;border-top:1px solid rgba(90,67,160,.35);padding-top:3px}
+.super h3{margin:0 0 2px;font-size:10px;letter-spacing:1px;color:var(--cyan)}
+.al{font-size:11px;line-height:1.3;padding:1px 0 1px 12px;position:relative}
+.al:before{content:"";position:absolute;left:2px;top:6px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.al.ok{color:var(--lime)} .al.watch{color:var(--yellow)} .al.alert{color:var(--red)} .al.info{color:var(--muted)}
+.super .note{font-size:9px;color:var(--muted);margin-top:3px}
+.super .kv{font-size:10px;line-height:1.25;gap:4px}
+.super .kv span{white-space:nowrap;flex:none}
+.super .kv b{max-width:66%;white-space:normal;overflow-wrap:break-word;line-height:1.15}
+.super .cols{grid-template-columns:1.2fr 1fr}
+.super{padding-bottom:3px}
+body.core .agent .tap{font-size:16px;right:16px;bottom:10px}
+body.core .super{padding:16px 22px;border-radius:18px}
+body.core .super .sh img{height:90px} body.core .super .sh h2{font-size:34px} body.core .super .sh .role{font-size:20px}
+body.core .pill{font-size:24px;padding:6px 18px} body.core .sback{font-size:22px;padding:6px 18px}
+body.core .super .cols{gap:24px} body.core .super h3{font-size:22px}
+body.core .super .kv{font-size:24px} body.core .al{font-size:24px;line-height:1.45;padding-left:28px} body.core .al:before{width:14px;height:14px;top:12px}
+body.core .super .note{font-size:18px}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <button class="back" id="backBtn" hidden>APPS</button>
+  <h1>CRYPTO / SENTINEL</h1>
+  <div class="tabs">
+    <button class="tab on" data-v="agents">AGENTS</button>
+    <button class="tab" data-v="positions">POSITIONS</button>
+    <button class="tab" data-v="risk">RISK</button>
+    <button class="tab" data-v="activity">ACTIVITY</button>
+  </div>
+  <span id="link" class="muted">CONNECTING…</span>
+</header>
+<main>
+  <section class="view on" id="v-agents"><div class="agents" id="agents"></div></section>
+  <section class="view" id="v-super"><div class="super" id="super"></div></section>
+  <section class="view" id="v-positions"><div class="panel" style="height:100%"><h3>OPEN POSITIONS (READ-ONLY SNAPSHOT)</h3><div class="scroll" id="positions"></div></div></section>
+  <section class="view" id="v-risk"><div class="grid2" id="risk"></div></section>
+  <section class="view" id="v-activity"><div class="panel" style="height:100%"><h3>AUTOMATION RUNS (READ-ONLY LOG)</h3><div class="scroll" id="activity"></div></div></section>
+</main>
+<footer><span id="footL">READ ONLY · no trading controls</span><span id="stamp">kaymar-crypto-agent backend</span></footer>
+</div>
+<script>
+(() => {
+"use strict";
+const API = "https://kaymar-crypto-agent.onrender.com";
+const params = new URLSearchParams(location.search);
+const EMBED = params.get("embed") || "";
+if (EMBED === "core") document.body.classList.add("core");
+if (EMBED === "handheld") document.getElementById("backBtn").hidden = false;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = (v, d = 2) => (v === null || v === undefined || v === "" || isNaN(+v)) ? "—" : (+v).toFixed(d);
+const usd = v => (v === null || v === undefined || isNaN(+v)) ? "—" : ((+v) < 0 ? "-$" : "$") + Math.abs(+v).toFixed(2);
+const cls = v => (v === null || v === undefined || isNaN(+v)) ? "" : (+v > 0 ? "pos" : (+v < 0 ? "neg" : ""));
+const yn = (v, yes = "YES", no = "NO") => v === true ? yes : v === false ? no : "—";
+const kv = (k, v, c = "") => '<div class="kv"><span>' + esc(k) + '</span><b class="' + c + '">' + v + '</b></div>';
+
+// Only public, read-only GET endpoints (same allowlist idea as the Lovable frontend's backend adapter).
+const EP = {
+  bot: "/bot-status", live: "/live-status", acct: "/bybit-account", dash: "/dashboard-fast-status",
+  risk: "/portfolio-risk", regime: "/market-regime", safety: "/autonomous-safety-status",
+  pause: "/live-entry-pause-state", runs: "/automation-run-status?limit=12", perf: "/live-performance-intelligence",
+  infra: "/infrastructure-health",
+};
+const D = {};      // key -> {ok, data, at, err}
+async function get(key) {
+  try {
+    const r = await fetch(API + EP[key], { method: "GET", cache: "no-store", signal: AbortSignal.timeout(25000) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    D[key] = { ok: true, data: await r.json(), at: Date.now() };
+  } catch (e) { D[key] = { ok: false, data: D[key] ? D[key].data : null, at: D[key] ? D[key].at : 0, err: String(e && e.message || e) }; }
+}
+const g = k => (D[k] && D[k].data) || null;
+const NA = '<span class="muted">unavailable</span>';
+
+let view = "agents";
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  showView(b.dataset.v);
+});
+document.getElementById("backBtn").onclick = () => { try { parent.postMessage({ chipee: "crypto-back" }, "*"); } catch (e) {} };
+
+// PB-51 (Mark, 23 Dec): the stale NXT.AX position stays open at the broker but is hidden from this app
+// (positions table, open-position counts and agent/supervisor views). Display-only.
+const HIDDEN_ASSETS = ["NXT.AX"];
+const isHiddenAsset = a => HIDDEN_ASSETS.includes(String(a || "").toUpperCase());
+function positions() {
+  const d = g("dash");
+  const list = d && d.live_positions && Array.isArray(d.live_positions.updated_positions) ? d.live_positions.updated_positions : null;
+  return list ? list.filter(x => !isHiddenAsset(x && (x.asset || x.product_id))) : list;
+}
+function hiddenOpenCount() {
+  const d = g("dash");
+  const list = d && d.live_positions && Array.isArray(d.live_positions.updated_positions) ? d.live_positions.updated_positions : [];
+  return list.filter(x => isHiddenAsset(x && (x.asset || x.product_id))).length;
+}
+function syd(iso) {
+  if (!iso) return "—";
+  try { return new Date(iso).toLocaleTimeString("en-AU", { timeZone: "Australia/Sydney", hour: "2-digit", minute: "2-digit", hour12: false }); } catch (e) { return "—"; }
+}
+
+function renderAgents() {
+  const bot = g("bot"), live = g("live"), acct = g("acct"), risk = g("risk"), reg = g("regime"), runs = g("runs"), perf = g("perf"), pause = g("pause"), safety = g("safety");
+  const pos = positions();
+  // NOVA: market regime counts across the watched assets
+  let regTxt = NA, watched = "—";
+  if (reg && reg.regimes) {
+    const counts = {};
+    for (const a in reg.regimes) { const r = reg.regimes[a].market_regime || "?"; counts[r] = (counts[r] || 0) + 1; }
+    watched = Object.keys(reg.regimes).length;
+    regTxt = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => esc(k.replace(/_/g, " ")) + " " + n).join(" · ");
+  }
+  const runList = runs && Array.isArray(runs.runs) ? runs.runs : null;
+  const lastRun = runList && runList[0];
+  const failed = runList ? runList.filter(r => r.run_status !== "success" || r.error_type).length : null;
+  const p = perf && perf.performance;
+  const cards = [
+    { n: "SENTINEL", role: "Supervisor · owner reporting", c: "#3ff5ff", rows:
+      kv("BOT", bot ? esc(bot.bot_enabled ? "ENABLED" : "DISABLED") + " · " + esc(String(bot.mode || "").toUpperCase()) : NA) +
+      kv("LIVE TRADING", live ? yn(live.live_trading_enabled, "ON", "OFF") : NA) +
+      kv("KILL SWITCH", live ? yn(live.live_kill_switch, "ON", "OFF") : NA, live && live.live_kill_switch ? "neg" : "") +
+      kv("ENTRIES", pause ? (pause.entries_paused ? "PAUSED" : "ALLOWED") : NA, pause && pause.entries_paused ? "neg" : "pos") +
+      kv("EQUITY (BYBIT)", acct ? usd(acct.equity) : NA) },
+    { n: "NEXUS", role: "Engineering · jobs & automation", c: "#b14dff", rows:
+      kv("LAST JOB", lastRun ? esc(lastRun.job_name) : NA) +
+      kv("LAST STATUS", lastRun ? esc(String(lastRun.run_status || "").toUpperCase()) : NA, lastRun && lastRun.run_status === "success" ? "pos" : "neg") +
+      kv("LAST RUN", lastRun ? syd(lastRun.started_at) + " AEDT" : NA) +
+      kv("FAILED IN LAST " + (runList ? runList.length : "—"), failed === null ? NA : failed, failed ? "neg" : "pos") +
+      kv("LATENCY", lastRun && lastRun.latency_ms != null ? num(lastRun.latency_ms / 1000, 1) + " s" : NA) },
+    { n: "NOVA", role: "Market research · strategy", c: "#6dff4a", rows:
+      kv("ASSETS WATCHED", watched) +
+      kv("REGIMES", regTxt) +
+      kv("CLOSED TRADES", p ? esc(p.closed_trades_count) : NA) +
+      kv("WIN RATE", p ? num(p.win_rate_percent, 1) + "%" : NA) +
+      kv("REALISED P&L", p ? usd(p.realized_pnl) : NA, p ? cls(p.realized_pnl) : "") },
+    { n: "AEGIS", role: "Independent risk oversight", c: "#ff9f1c", rows:
+      kv("RISK LEVEL", risk ? esc(risk.risk_level) + " · " + num(risk.composite_score, 1) : NA) +
+      kv("BLOCK ENTRIES", risk ? yn(risk.block_entries) : NA, risk && risk.block_entries ? "neg" : "") +
+      kv("PORTFOLIO HEAT", safety && safety.portfolio_heat_percent != null ? num(safety.portfolio_heat_percent, 1) + "%" : NA) +
+      kv("DAILY LOSS", safety ? usd(safety.daily_live_loss) + " / " + usd(safety.max_daily_live_loss) : NA) +
+      kv("OPEN POSITIONS", pos ? pos.length : NA) },
+  ];
+  // Mark 23 Dec 12:32 AM: rename the four agents, in card order, to Chipee, Stardust, Dead Shift, Squatch.
+  // SENTINEL = Chipee, NEXUS = Stardust, NOVA = Dead Shift, AEGIS = Squatch. Display names only; data keys unchanged.
+  const SKATER = { SENTINEL: ["chipee", "CHIPEE"], NEXUS: ["stardust", "STARDUST"], NOVA: ["dead_shift", "DEAD SHIFT"], AEGIS: ["squatch", "SQUATCH"] };
+  const core = document.body.classList.contains("core");
+  $("#agents").innerHTML = cards.map(c => {
+    const sk = SKATER[c.n]; const src = sk ? 'art/select_' + sk[0] + '.png' : "";
+    const head = "";
+    const art = sk ? (core ? '<img class="sk full" src="' + src + '" alt="' + sk[1] + ' skater">'
+                           : '<div class="skbox"><img class="sk" src="' + src + '" alt="' + sk[1] + ' skater"></div>') : "";
+    return '<div class="agent" data-sk="' + c.n + '" style="--c:' + c.c + '">' + art + '<h2>' + (sk ? sk[1] : c.n) + head + '</h2><div class="role">' + c.role + '</div>' + c.rows + '<span class="tap">TAP: STATUS</span></div>';
+  }).join("");
+}
+
+// ---- PB-44 read-only per-skater supervisor view (status + alerts, no trading controls) ----
+let superSel = null;
+const RANK = { ok: 0, info: 0, watch: 1, alert: 2 };
+function ageMin(iso) { const t = Date.parse(iso || ""); return isNaN(t) ? null : (Date.now() - t) / 60000; }
+function ageTxt(m) { if (m === null) return "—"; if (m < 90) return Math.round(m) + " min"; if (m < 2880) return (m / 60).toFixed(1) + " h"; return Math.round(m / 1440) + " days"; }
+function supervisor(n) {
+  const bot = g("bot"), live = g("live"), acct = g("acct"), risk = g("risk"), reg = g("regime"), runs = g("runs"), perf = g("perf"), pause = g("pause"), safety = g("safety"), dash = g("dash"), infra = g("infra");
+  const pos = positions();
+  const rows = [], al = [];
+  const A = (lvl, txt) => al.push({ lvl, txt });
+  const lj = runs && runs.latest_by_job ? runs.latest_by_job : null;
+  if (n === "SENTINEL") {
+    rows.push(kv("BOT", bot ? esc(bot.bot_enabled ? "ENABLED" : "DISABLED") + " · " + esc(String(bot.mode || "").toUpperCase()) : NA));
+    rows.push(kv("LIVE TRADING", live ? yn(live.live_trading_enabled, "ON", "OFF") : NA));
+    rows.push(kv("TRADING ALLOWED", live ? yn(live.live_trading_allowed) : NA));
+    rows.push(kv("KILL SWITCH", live ? yn(live.live_kill_switch, "ON", "OFF") : NA, live && live.live_kill_switch ? "neg" : ""));
+    rows.push(kv("ENTRIES", pause ? (pause.entries_paused ? "PAUSED" : "ALLOWED") : NA, pause && pause.entries_paused ? "neg" : "pos"));
+    rows.push(kv("EQUITY (BYBIT)", acct ? usd(acct.equity) : NA));
+    rows.push(kv("UNREALISED P&L", acct ? usd(acct.unrealised_pnl) : NA, acct ? cls(acct.unrealised_pnl) : ""));
+    if (!bot && !live) A("alert", "Backend status unavailable.");
+    if (live && live.live_kill_switch) A("alert", "Kill switch is ON.");
+    if (bot && !bot.bot_enabled) A("watch", "Bot is disabled.");
+    if (pause && pause.entries_paused) A("watch", "Entries paused" + (pause.paused_reasons && pause.paused_reasons.length ? ": " + pause.paused_reasons.map(esc).join(", ") : "."));
+    if (live && Array.isArray(live.blocked_reasons)) live.blocked_reasons.forEach(r => A("watch", "Blocked: " + esc(typeof r === "string" ? r : JSON.stringify(r))));
+    const p = perf && perf.performance;
+    if (p) { rows.push(kv("REALISED TODAY", usd(p.daily_realized_pnl), cls(p.daily_realized_pnl))); rows.push(kv("REALISED 7 DAYS", usd(p.seven_day_realized_pnl), cls(p.seven_day_realized_pnl))); }
+    if (dash && dash.quick_summary) rows.push(kv("RECONCILED", yn(dash.quick_summary.reconciled)));
+    if (dash && dash.quick_summary && dash.quick_summary.reconciled === false) A("alert", "Positions are not reconciled.");
+  } else if (n === "NEXUS") {
+    const jobs = [["live_entry_cycle_core", "ENTRY CYCLE", 15], ["live_position_cycle", "POSITION CYCLE", 15], ["bybit_reconcile_positions", "BYBIT RECONCILE", 15], ["warm_analyse_cache", "AI ANALYSIS CACHE", 10]];
+    if (!lj) A("alert", "Automation log unavailable.");
+    for (const [k, label, lim] of jobs) {
+      const r = lj && lj[k];
+      if (!r) { rows.push(kv(label, NA)); if (lj) A("watch", label + ": no run recorded."); continue; }
+      const m = ageMin(r.started_at);
+      const ok = r.run_status === "success" && !r.error_type;
+      rows.push(kv(label, esc(String(r.run_status || "").toUpperCase()) + " · " + ageTxt(m) + " ago", ok ? "pos" : "neg"));
+      if (!ok) A("alert", label + " last run " + esc(r.run_status) + (r.error_type ? " (" + esc(r.error_type) + ")" : "") + ".");
+      if (m !== null && m > lim) A("watch", label + " last ran " + ageTxt(m) + " ago.");
+      const sm = r.summary || {};
+      if (k === "live_entry_cycle_core") {
+        rows.push(kv("ASSETS SCANNED", sm.assets_scanned != null ? esc(sm.assets_scanned) : "—"));
+        rows.push(kv("CYCLE TIME", r.latency_ms != null ? num(r.latency_ms / 1000, 1) + " s" : "—"));
+        if (sm.cycle_truncated) A("watch", "Last entry cycle was truncated.");
+        if (sm.analyse_timed_out) A("watch", "AI analysis timed out in the last entry cycle.");
+        if (sm.analyse_prompt_version) rows.push(kv("PROMPT", esc((String(sm.analyse_prompt_version).match(/^phase\w+/) || [sm.analyse_prompt_version])[0].replace(/^phase/, "p"))));
+      }
+      if (k === "warm_analyse_cache" && sm.stale) A("watch", "AI analysis cache marked stale (age " + (sm.analysis_age_seconds != null ? Math.round(sm.analysis_age_seconds) + " s" : "?") + ").");
+    }
+    const runList = runs && Array.isArray(runs.runs) ? runs.runs : null;
+    if (runList) { const f = runList.filter(r => r.run_status !== "success" || r.error_type).length; rows.push(kv("FAILED IN LAST " + runList.length, f, f ? "neg" : "pos")); if (f) A("watch", f + " of the last " + runList.length + " runs failed."); }
+    if (infra) {
+      rows.push(kv("INFRA HEALTH", infra.healthy ? "HEALTHY" : "ATTENTION", infra.healthy ? "pos" : "neg"));
+      if (!infra.healthy) A("watch", "Infrastructure reports attention needed.");
+      if (infra.crash_recovery && infra.crash_recovery.recovery_required) A("alert", "Crash recovery required.");
+    }
+  } else if (n === "NOVA") {
+    if (reg && reg.regimes) {
+      const counts = {}; const assets = Object.keys(reg.regimes);
+      for (const a of assets) { const r = reg.regimes[a].market_regime || "?"; counts[r] = (counts[r] || 0) + 1; }
+      rows.push(kv("ASSETS WATCHED", assets.length));
+      Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([k, c]) => rows.push(kv(esc(k.replace(/_/g, " ")), c)));
+      const bad = assets.filter(a => reg.regimes[a].status && reg.regimes[a].status !== "ok");
+      if (bad.length) A("watch", bad.length + " assets have no regime reading.");
+      for (const a of ["BTC", "ETH", "SOL"]) if (reg.regimes[a]) rows.push(kv(a + " REGIME", esc(String(reg.regimes[a].market_regime || "?").replace(/_/g, " "))));
+    } else { rows.push(kv("REGIMES", NA)); A("alert", "Market regime data unavailable."); }
+    const cb = infra && infra.circuit_breakers;
+    if (cb) {
+      const ex = (cb.extreme_volatility_assets || []).length, hi = (cb.high_volatility_assets || []).length;
+      rows.push(kv("HIGH / EXTREME VOL", hi + " / " + ex));
+      if (ex) A("watch", ex + " assets at extreme volatility.");
+    }
+    const p = perf && perf.performance;
+    if (p) {
+      rows.push(kv("CLOSED TRADES", esc(p.closed_trades_count)));
+      rows.push(kv("WIN RATE", num(p.win_rate_percent, 1) + "%"));
+      rows.push(kv("AVG WIN / LOSS", usd(p.average_winner) + " / " + usd(p.average_loser)));
+      rows.push(kv("REALISED P&L", usd(p.realized_pnl), cls(p.realized_pnl)));
+      if (p.average_winner != null && p.average_loser != null && Math.abs(+p.average_loser) > +p.average_winner) A("watch", "Average loser (" + usd(p.average_loser) + ") is bigger than average winner (" + usd(p.average_winner) + ").");
+      if (p.win_rate_percent != null && +p.win_rate_percent < 50) A("info", "Win rate under 50% over " + esc(p.closed_trades_count) + " closed trades.");
+    }
+  } else if (n === "AEGIS") {
+    rows.push(kv("RISK LEVEL", risk ? esc(risk.risk_level) + " · " + num(risk.composite_score, 1) : NA));
+    rows.push(kv("BLOCK ENTRIES", risk ? yn(risk.block_entries) : NA, risk && risk.block_entries ? "neg" : ""));
+    rows.push(kv("SIZE MULTIPLIER", risk && risk.size_multiplier != null ? num(risk.size_multiplier, 2) : NA));
+    rows.push(kv("EXPOSURE", risk ? usd(risk.total_exposure) : NA));
+    rows.push(kv("PORTFOLIO HEAT", safety && safety.portfolio_heat_percent != null ? num(safety.portfolio_heat_percent, 1) + "%" : NA));
+    rows.push(kv("DAILY LOSS", safety ? usd(safety.daily_live_loss) + " / " + usd(safety.max_daily_live_loss) : NA));
+    rows.push(kv("CONSECUTIVE LOSSES", safety && safety.consecutive_losses != null ? esc(safety.consecutive_losses) + (live && live.max_consecutive_losses != null ? " / " + esc(live.max_consecutive_losses) : "") : NA));
+    rows.push(kv("OPEN POSITIONS", pos ? pos.length + (live && live.max_live_open_positions != null ? " / " + live.max_live_open_positions : "") : NA));
+    rows.push(kv("AUTONOMOUS", safety ? yn(safety.autonomous_trading_allowed, "ALLOWED", "BLOCKED") : NA));
+    if (!risk && !safety) A("alert", "Risk status unavailable.");
+    if (risk && risk.block_entries) A("alert", "Risk engine is blocking new entries.");
+    if (risk && /HIGH|CRITICAL/i.test(String(risk.risk_level))) A("watch", "Risk level " + esc(risk.risk_level) + ".");
+    if (safety && safety.blocked) A("alert", "Autonomous safety is blocking.");
+    if (safety && safety.max_daily_live_loss > 0 && safety.daily_live_loss >= 0.8 * safety.max_daily_live_loss) A("alert", "Daily loss is near the daily cap.");
+    if (safety && Array.isArray(safety.warnings)) safety.warnings.forEach(w => A("watch", esc(typeof w === "string" ? w : JSON.stringify(w))));
+    if (safety && safety.reconciliation_clean === false) A("alert", "Reconciliation is not clean.");
+    if (pos) {
+      const noSl = pos.filter(x => x.stop_loss == null || +x.stop_loss === 0);
+      rows.push(kv("WITHOUT STOP LOSS", noSl.length, noSl.length ? "neg" : "pos"));
+      if (noSl.length) A("alert", noSl.map(x => esc(x.asset)).join(", ") + " open without a stop loss.");
+      const nearLiq = pos.filter(x => x.liquidation_distance_percent != null && +x.liquidation_distance_percent < 10);
+      if (nearLiq.length) A("alert", nearLiq.map(x => esc(x.asset)).join(", ") + " within 10% of liquidation.");
+    }
+    const stp = infra && infra.stale_positions;
+    if (stp && stp.stale_positions_count > 0) {
+      const staleShown = (stp.stale_positions || []).filter(x => !isHiddenAsset(x && x.asset));   // PB-51: hide stale NXT.AX
+      const staleN = (stp.stale_positions || []).length ? staleShown.length : stp.stale_positions_count;
+      if (staleN > 0) {
+      const list = staleShown.map(x => esc(x.asset) + " (" + ageTxt(x.age_minutes) + ")").join(", ");
+      rows.push(kv("STALE POSITIONS", staleN, "neg"));
+      A("watch", "Stale position" + (staleN > 1 ? "s" : "") + ": " + list + " not updated recently.");
+      }
+    }
+  }
+  if (!al.length) A("ok", "Nothing flagged from the read-only status.");
+  const worst = al.reduce((w, a) => Math.max(w, RANK[a.lvl]), 0);
+  const anyData = [bot, live, acct, risk, reg, runs, perf, pause, safety, dash, infra].some(Boolean);
+  const status = !anyData ? ["na", "NO DATA"] : worst === 2 ? ["alert", "ALERT"] : worst === 1 ? ["watch", "WATCH"] : ["ok", "OK"];
+  return { rows, al, status };
+}
+const SUPER = { SENTINEL: ["chipee", "CHIPEE", "Supervisor · owner reporting", "#3ff5ff"], NEXUS: ["stardust", "STARDUST", "Engineering · jobs & automation", "#b14dff"], NOVA: ["dead_shift", "DEAD SHIFT", "Market research · strategy", "#6dff4a"], AEGIS: ["squatch", "SQUATCH", "Independent risk oversight", "#ff9f1c"] };
+function renderSuper() {
+  const m = SUPER[superSel]; if (!m) return;
+  const S = supervisor(superSel);
+  const el = $("#super"); el.style.setProperty("--c", m[3]);
+  el.innerHTML = '<div class="sh"><button class="sback" id="superBack">&lt; AGENTS</button><img src="art/select_' + m[0] + '.png" alt=""><div><h2>' + m[1] + '</h2><div class="role">' + m[2] + '</div></div><span class="pill ' + S.status[0] + '">' + S.status[1] + '</span></div>' +
+    '<div class="cols"><div><h3>STATUS</h3>' + S.rows.join("") + '</div><div><h3>ALERTS</h3>' + S.al.map(a => '<div class="al ' + a.lvl + '">' + a.txt + '</div>').join("") + '</div></div><div class="note">Read-only supervisor view. Status and alerts only; it cannot trade or change settings.</div>';
+  $("#superBack").onclick = () => showView("agents");
+}
+function showView(v) {
+  view = v;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.v === v));
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+  render();
+}
+$("#agents").addEventListener("click", e => {
+  const card = e.target.closest(".agent"); if (!card || !card.dataset.sk) return;
+  superSel = card.dataset.sk; showView("super");
+});
+
+function renderPositions() {
+  const pos = positions();
+  if (!pos) { $("#positions").innerHTML = '<div class="muted">Position snapshot unavailable (' + esc((D.dash && D.dash.err) || "no data") + ')</div>'; return; }
+  if (!pos.length) { $("#positions").innerHTML = '<div class="muted">No open positions reported.</div>'; return; }
+  $("#positions").innerHTML = '<table><tr><th>ASSET</th><th>SIDE</th><th>LEV</th><th>ENTRY</th><th>NOW</th><th>SL</th><th>TP</th><th>U.P&L</th><th>VENUE</th></tr>' +
+    pos.map(x => '<tr><td>' + esc(x.asset) + '</td><td>' + esc(x.position_direction || "—") + '</td><td>' + esc(x.leverage_multiplier ?? "—") + 'x</td><td>' + num(x.entry_price, 4) + '</td><td>' + num(x.current_price, 4) + '</td><td>' + num(x.stop_loss, 4) + '</td><td>' + num(x.take_profit, 4) + '</td><td class="' + cls(x.unrealized_pnl) + '">' + usd(x.unrealized_pnl) + '</td><td>' + esc(x.venue || "—") + '</td></tr>').join("") + '</table>';
+}
+
+function renderRisk() {
+  const risk = g("risk"), safety = g("safety"), pause = g("pause"), infra = g("infra"), live = g("live");
+  const c = risk && risk.components || {};
+  $("#risk").innerHTML =
+    '<div class="panel"><h3>PORTFOLIO RISK</h3>' +
+      (risk ? '<div class="big">' + esc(risk.risk_level) + ' <small>' + num(risk.composite_score, 1) + '</small></div>' +
+        kv("BLOCK ENTRIES", yn(risk.block_entries)) + kv("SIZE MULTIPLIER", num(risk.size_multiplier, 2)) +
+        kv("EXPOSURE", usd(risk.total_exposure)) + kv("OPEN", risk.open_positions != null ? esc(Math.max(0, +risk.open_positions - hiddenOpenCount())) : "—") +
+        kv("CONCENTRATION", c.concentration ? esc(c.concentration.dominant_asset) + " " + num(c.concentration.max_concentration_pct, 0) + "%" : "—") +
+        kv("DRAWDOWN", c.drawdown ? num(c.drawdown.drawdown_pct, 2) + "%" : "—") +
+        kv("FEAR & GREED", c.market ? esc(c.market.fear_greed) : "—")
+        : NA) + '</div>' +
+    '<div class="panel"><h3>SAFETY / BREAKERS</h3>' +
+      kv("AUTONOMOUS ALLOWED", safety ? yn(safety.autonomous_trading_allowed) : NA) +
+      kv("BLOCKED", safety ? yn(safety.blocked) : NA, safety && safety.blocked ? "neg" : "") +
+      kv("CONSECUTIVE LOSSES", safety ? esc(safety.consecutive_losses) : NA) +
+      kv("RECONCILED", safety ? yn(safety.reconciliation_clean) : NA) +
+      kv("ENTRIES PAUSED", pause ? yn(pause.entries_paused) : NA) +
+      kv("PAUSE REASON", pause && pause.paused_reasons && pause.paused_reasons.length ? esc(pause.paused_reasons.join(", ")) : "none") +
+      kv("INFRA HEALTHY", infra ? yn(infra.healthy) : NA) +
+      kv("MAX LEVERAGE", live ? esc(live.max_leverage_multiplier) + "x" : NA) +
+      kv("MAX DAILY LOSS", live ? usd(live.max_daily_live_loss) : NA) + '</div>';
+}
+
+function renderActivity() {
+  const runs = g("runs");
+  const list = runs && Array.isArray(runs.runs) ? runs.runs : null;
+  if (!list) { $("#activity").innerHTML = '<div class="muted">Automation log unavailable.</div>'; return; }
+  $("#activity").innerHTML = '<table><tr><th>TIME</th><th>JOB</th><th>STATUS</th><th>LATENCY</th></tr>' +
+    list.map(r => '<tr><td>' + syd(r.started_at) + '</td><td>' + esc(r.job_name) + '</td><td class="' + (r.run_status === "success" && !r.error_type ? "pos" : "neg") + '">' + esc(r.run_status) + (r.error_type ? " · " + esc(r.error_type) : "") + '</td><td>' + (r.latency_ms != null ? num(r.latency_ms / 1000, 1) + " s" : "—") + '</td></tr>').join("") + '</table>';
+}
+
+function render() {
+  const keys = Object.keys(EP);
+  const okN = keys.filter(k => D[k] && D[k].ok).length;
+  const any = keys.some(k => D[k]);
+  const L = $("#link");
+  if (!any) { L.textContent = "…"; L.className = "muted"; }
+  else if (okN === keys.length) { L.textContent = "LIVE"; L.className = "ok"; }
+  else if (okN > 0) { L.textContent = "PARTIAL " + okN + "/" + keys.length; L.className = "bad"; }
+  else { L.textContent = "OFFLINE"; L.className = "bad"; }
+  const times = keys.map(k => D[k] && D[k].ok ? D[k].at : 0).filter(Boolean);
+  $("#stamp").textContent = (document.body.classList.contains("core") ? "source: " : "") + "kaymar-crypto-agent backend" + (times.length ? " · updated " + new Date(Math.max(...times)).toLocaleTimeString("en-AU", { hour12: false }) : "");
+  if (view === "agents") renderAgents();
+  if (view === "super") renderSuper();
+  if (view === "positions") renderPositions();
+  if (view === "risk") renderRisk();
+  if (view === "activity") renderActivity();
+}
+
+let busy = false;
+async function refresh() {
+  if (busy) return; busy = true;
+  await Promise.all(Object.keys(EP).map(get));
+  busy = false; render();
+}
+refresh();
+setInterval(refresh, 60000);
+window.cryptoPort = { refresh, data: D };
+})();
+</script>
+</body>
+</html>
