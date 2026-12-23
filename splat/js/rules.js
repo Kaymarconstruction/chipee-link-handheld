@@ -16,7 +16,7 @@ export const ARENAS = {
     rows: 18,
     originX: 0,
     originY: 32,
-    v0: 4.0,
+    v0: 4.5,  // PB-59: was 4.0
     vMax: 10.0,
     tau: TAU,
   },
@@ -30,7 +30,7 @@ export const ARENAS = {
     rows: 18,
     originX: 89,
     originY: 89,
-    v0: 3.5,
+    v0: 3.9375,  // PB-59: was 3.5 (same +12.5% as landscape)
     vMax: 8.5,
     tau: TAU,
   },
@@ -125,7 +125,7 @@ export function mulberry32(seed) {
 }
 
 export const SPEED_CHECKPOINTS_480 = [
-  [0, 4.0],
+  [0, 4.5],
   [30, 5.98],
   [60, 7.3],
   [90, 8.19],

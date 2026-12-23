@@ -233,7 +233,9 @@ function drawArena(ctx, view) {
   const head = game.body[0];
   const { px, py } = cellOrigin(arena, head.x, head.y);
   const bob = game.alive && Math.floor(game.t * speedBob(game)) % 2 === 0 ? 0 : 1;
-  const spr = leaderSprite(images, game.character, game.alive ? game.dir : "down");
+  // PB-59: no up/down views while playing; up/down movement keeps the last left/right view.
+  const moveDir = (game.dir === "left" || game.dir === "right") ? game.dir : (game.faceDir || "right");
+  const spr = leaderSprite(images, game.character, game.alive ? moveDir : "down");
   if (charged(game)) {
     ctx.fillStyle = C.gold;
     ctx.fillRect(px - 2, py - 2, 20, 1);

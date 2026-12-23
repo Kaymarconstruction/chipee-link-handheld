@@ -53,6 +53,7 @@ export function createGame({ arenaId = "landscape", character = "chipee", seed =
     alive: true,
     crash: null,
     dir: "right",
+    faceDir: "right",  // PB-59: last horizontal facing, used to draw the leader while moving up/down
     queued: [],
     body,
     stepAcc: 0,
@@ -401,6 +402,7 @@ function chopTrail(state, index, enemy) {
 
 function stepLeader(state) {
   if (state.queued.length) state.dir = state.queued.shift();
+  if (state.dir === "left" || state.dir === "right") state.faceDir = state.dir;  // PB-59
   const head = state.body[0];
   const next = { x: head.x + DIRS[state.dir].x, y: head.y + DIRS[state.dir].y };
 
