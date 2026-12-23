@@ -1,0 +1,305 @@
+{
+  "game": "SK8 SPL@ Volume 2 \u2014 Weird City '97",
+  "issue": 1,
+  "level": 1,
+  "district": "District 01 \u2014 Neon Strip",
+  "generated": "2026-12-24",
+  "paletteSource": "/workspace/sk8-splat/art/palette.json",
+  "paletteColors": 34,
+  "colorFormat": "RGB565-exact RGBA (alpha strictly 0 or 255)",
+  "nativeResolution": [
+    480,
+    320
+  ],
+  "decisionsRecorded": {
+    "view": "Straight top-down (90 deg overhead), readable roofs and neon sign strips",
+    "asphalt": "True black #000000 with hot_magenta neon edge lines and yellow_gold dashed lanes",
+    "screens": "Native 480x320 scenes with 2x nearest-neighbour contact sheets",
+    "v1Reuse": "v1 Weird City 97 pack used as layout reference only; no vehicles, police, BUSTED, or explosions carried over",
+    "drVoid": "Payphone voice and 48x48 hooded glass-reflection silhouette only (no face, not playable in pass 1)",
+    "highScoreEyes": "Strictly pixel-square white (bone/silver), zero cyan or magenta pixels on CRT face"
+  },
+  "deferredToPass2": {
+    "heroes": "Rows 6-17 (trick 4, grind 2, fall 3, splat 3 = 12 rows per hero) deferred; pass 1 ships idle (2) + skate (4) across all 8 compass directions",
+    "blankPatrol": "Chase row (4 frames) deferred; pass 1 ships idle (2), skate (4), stunned (2) across all 8 directions",
+    "tileset": "Rows 9-11 (48 slots) reserved/transparent for future Neon Strip variants"
+  },
+  "auditSummary": {
+    "filesChecked": 20,
+    "totalOffPalettePixels": 0,
+    "totalSemiTransparentPixels": 0,
+    "seamlessTilesChecked": 14,
+    "seamlessTilesPassed": 14,
+    "highScoreCrtCyanMagentaPixels": 0
+  },
+  "assets": {
+    "tileset_neon_strip.png": {
+      "type": "tileset",
+      "dimensions": [
+        256,
+        192
+      ],
+      "frameSize": [
+        16,
+        16
+      ],
+      "frames": 144,
+      "colorsUsed": 29,
+      "notes": "16x12 grid (9 rows populated, 3 reserved)"
+    },
+    "hero_chipee_topdown.png": {
+      "type": "hero_sheet",
+      "dimensions": [
+        384,
+        288
+      ],
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 48,
+      "colorsUsed": 11,
+      "notes": "8 dirs x 6 rows (idle 2, skate 4); missing trick/grind/fall/splat (12 rows)"
+    },
+    "hero_squatch_topdown.png": {
+      "type": "hero_sheet",
+      "dimensions": [
+        384,
+        288
+      ],
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 48,
+      "colorsUsed": 15,
+      "notes": "8 dirs x 6 rows (idle 2, skate 4); missing trick/grind/fall/splat (12 rows)"
+    },
+    "hero_deadshift_topdown.png": {
+      "type": "hero_sheet",
+      "dimensions": [
+        384,
+        288
+      ],
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 48,
+      "colorsUsed": 14,
+      "notes": "8 dirs x 6 rows (idle 2, skate 4); missing trick/grind/fall/splat (12 rows)"
+    },
+    "hero_stardust_topdown.png": {
+      "type": "hero_sheet",
+      "dimensions": [
+        384,
+        288
+      ],
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 48,
+      "colorsUsed": 13,
+      "notes": "8 dirs x 6 rows (idle 2, skate 4); missing trick/grind/fall/splat (12 rows)"
+    },
+    "enemy_blank_patrol.png": {
+      "type": "enemy_sheet",
+      "dimensions": [
+        384,
+        384
+      ],
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 64,
+      "colorsUsed": 13,
+      "notes": "8 dirs x 8 rows (idle 2, skate 4, stunned 2); missing chase (4 rows)"
+    },
+    "enemy_sludge_sweeper.png": {
+      "type": "enemy_sheet",
+      "dimensions": [
+        384,
+        288
+      ],
+      "frameSize": [
+        48,
+        48
+      ],
+      "frames": 48,
+      "colorsUsed": 16,
+      "notes": "8 dirs x 6 rows (drive 2, sweep 2, stunned 2)"
+    },
+    "npcs_pedestrians.png": {
+      "type": "npc_sheet",
+      "dimensions": [
+        128,
+        352
+      ],
+      "frameSize": [
+        32,
+        32
+      ],
+      "frames": 44,
+      "colorsUsed": 12,
+      "notes": "4 dirs x 11 rows (rem walk2/idle2, forg walk2/flicker2, restore 3)"
+    },
+    "boss_high_score.png": {
+      "type": "boss_sheet",
+      "dimensions": [
+        384,
+        96
+      ],
+      "frameSize": [
+        96,
+        96
+      ],
+      "frames": 4,
+      "colorsUsed": 20,
+      "notes": "4 gameplay frames (idle, slam, beam, defeated)"
+    },
+    "boss_high_score_reveal.png": {
+      "type": "boss_reveal",
+      "dimensions": [
+        128,
+        160
+      ],
+      "frameSize": [
+        128,
+        160
+      ],
+      "frames": 1,
+      "colorsUsed": 20,
+      "notes": "Monumental reveal sprite for Pixel Palace"
+    },
+    "props_neon_strip.png": {
+      "type": "prop_atlas",
+      "dimensions": [
+        256,
+        160
+      ],
+      "frameSize": null,
+      "frames": 37,
+      "colorsUsed": 24,
+      "notes": "Payphone 4, CRT 2, Mission card 2, Splat burst 4, Boards 4, Tape 4, Proj 4, Decals 3, Pager 2, Can 1, Tag 2, Icons 5"
+    },
+    "hud_weird_city_97.png": {
+      "type": "hud_atlas",
+      "dimensions": [
+        256,
+        128
+      ],
+      "frameSize": null,
+      "frames": 1,
+      "colorsUsed": 20,
+      "notes": "Score, Trick/Combo, Heat pips, Pager bar, Minimap, 48x48 Dr. Void silhouette, 4x 24x24 hero portraits"
+    },
+    "scene_01_ninth_gate.png": {
+      "type": "scene",
+      "dimensions": [
+        480,
+        320
+      ],
+      "frameSize": [
+        480,
+        320
+      ],
+      "frames": 1,
+      "colorsUsed": 31,
+      "notes": "Pages 01-02: Ninth Gate arrival & Forgotten right half"
+    },
+    "scene_02_payphone_mission.png": {
+      "type": "scene",
+      "dimensions": [
+        480,
+        320
+      ],
+      "frameSize": [
+        480,
+        320
+      ],
+      "frames": 1,
+      "colorsUsed": 29,
+      "notes": "Pages 04-05: Ringing payphone, Mission 01 card, Dr. Void silhouette"
+    },
+    "scene_03_neon_strip_run.png": {
+      "type": "scene",
+      "dimensions": [
+        480,
+        320
+      ],
+      "frameSize": [
+        480,
+        320
+      ],
+      "frames": 1,
+      "colorsUsed": 33,
+      "notes": "Pages 06-07: Top-down gameplay run, Blanks & Heat HUD"
+    },
+    "scene_04_sludge_sweepers.png": {
+      "type": "scene",
+      "dimensions": [
+        480,
+        320
+      ],
+      "frameSize": [
+        480,
+        320
+      ],
+      "frames": 1,
+      "colorsUsed": 31,
+      "notes": "Pages 08-09 & 11: Sludge Sweepers, Splat stun, Static creep, Shopkeeper restore"
+    },
+    "scene_05_pixel_palace_high_score.png": {
+      "type": "scene",
+      "dimensions": [
+        480,
+        320
+      ],
+      "frameSize": [
+        480,
+        320
+      ],
+      "frames": 1,
+      "colorsUsed": 32,
+      "notes": "Pages 13-15: Pixel Palace interior & High Score boss reveal"
+    },
+    "scene_06_rooftop_finale.png": {
+      "type": "scene",
+      "dimensions": [
+        480,
+        320
+      ],
+      "frameSize": [
+        480,
+        320
+      ],
+      "frames": 1,
+      "colorsUsed": 30,
+      "notes": "Page 24: Rooftop finale, District 01 Cleared, Tapes 1"
+    },
+    "weird_city_97_level1_scenes_2x.png": {
+      "type": "contact_sheet",
+      "dimensions": [
+        1992,
+        2116
+      ],
+      "frameSize": null,
+      "frames": 6,
+      "colorsUsed": 34,
+      "notes": "2x nearest-neighbour contact sheet of all 6 scenes"
+    },
+    "weird_city_97_level1_sheets_2x.png": {
+      "type": "contact_sheet",
+      "dimensions": [
+        1620,
+        3040
+      ],
+      "frameSize": null,
+      "frames": 12,
+      "colorsUsed": 34,
+      "notes": "2x nearest-neighbour contact sheet of all asset sheets"
+    }
+  }
+}

@@ -303,7 +303,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#1b1233 0%,#0a0714 55%,#05040a
 #splatCard .p{position:absolute;left:30px;bottom:10px;width:146px;height:38px;border-radius:12px;background:#8CFF18;color:#000;font:700 18px/38px 'Pixelify Sans',monospace;}
 #wcCard{top:144px;height:80px;background:#100821;border:2px solid #FF2CB5;color:#FF2CB5;}
 #wcCard .t{display:block;margin-top:7px;font:700 20px/1 'Pixelify Sans',monospace;letter-spacing:1px;}
-#wcCard .c{position:absolute;left:28px;bottom:7px;width:150px;height:28px;border-radius:10px;border:2px solid #FFEB39;color:#FFEB39;font:700 14px/24px 'Pixelify Sans',monospace;box-sizing:border-box;}
+#wcCard .c{position:absolute;left:28px;bottom:7px;width:150px;height:28px;border-radius:10px;background:#8CFF18;color:#000;font:700 14px/28px 'Pixelify Sans',monospace;box-sizing:border-box;}
 #arcadePick .apCard:active{filter:brightness(1.4);}
 #wcToast{position:absolute;left:100px;top:146px;width:280px;height:34px;z-index:31;display:none;border-radius:10px;border:2px solid #FFEB39;background:rgb(6,8,20);color:#FFEB39;font:700 12px/30px 'Pixelify Sans',monospace;text-align:center;box-sizing:border-box;pointer-events:none;}
 #wcToast.on{display:block;}
@@ -315,6 +315,12 @@ body{background:radial-gradient(ellipse at 50% 0%,#1b1233 0%,#0a0714 55%,#05040a
 #cryptoLayer iframe{position:absolute;inset:0;width:480px;height:320px;border:0;display:block;}
 #splatExit{position:absolute;left:412px;top:3px;width:62px;height:24px;z-index:41;border-radius:12px;border:2px solid #18E7FF;background:rgba(8,4,16,.88);color:#9CF7FF;font:700 12px 'Pixelify Sans',monospace;letter-spacing:1px;cursor:pointer;padding:0;line-height:20px;touch-action:none;}
 #splatExit:active{filter:brightness(1.5);}
+/* ---------- Weird City '97: ARCADE card -> Level 1 (bundled ./weirdcity/), handheld overlay only ---------- */
+#wcLayer{position:absolute;inset:0;z-index:40;display:none;background:#000;}
+#wcLayer.on{display:block;}
+#wcLayer iframe{position:absolute;inset:0;width:480px;height:320px;border:0;background:#000;display:block;}
+#wcExit{position:absolute;left:412px;top:3px;width:62px;height:24px;z-index:41;border-radius:12px;border:2px solid #FF2CB5;background:rgba(8,4,16,.88);color:#FF79DE;font:700 12px 'Pixelify Sans',monospace;letter-spacing:1px;cursor:pointer;padding:0;line-height:20px;touch-action:none;}
+#wcExit:active{filter:brightness(1.5);}
 </style>
 
 </head>
@@ -473,7 +479,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#1b1233 0%,#0a0714 55%,#05040a
 </svg></div>
   <div class="model">CHIPEE LINK · WT32-SC01 PLUS</div>
   <div class="screen-bezel"></div>
-  <div id="lcd"><canvas id="lcdCv" width="480" height="320"></canvas><div id="sk8Layer" aria-hidden="true"><iframe id="sk8Frame" title="SK8 SPL@ Issue 001" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="sk8Exit" type="button" title="Exit SK8 SPL@ back to ARCADE">EXIT</button></div><div id="arcadePick" aria-hidden="true"><div id="splatCard" class="apCard" role="button" title="Play Spl@ Trail"><span class="t">SPL@ TRAIL</span><span class="s">SNAKE-STYLE RUN</span><span class="p">PLAY NOW</span></div><div id="wcCard" class="apCard" role="button" title="Weird City '97 coming soon"><span class="t">WEIRD CITY '97</span><span class="c">COMING SOON</span></div></div><div id="wcToast">WEIRD CITY '97: COMING SOON!</div><div id="splatLayer" aria-hidden="true"><iframe id="splatFrame" title="Spl@ Trail" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="splatExit" type="button" title="Exit Spl@ Trail back to ARCADE">EXIT</button></div><div id="cryptoLayer" aria-hidden="true"><iframe id="cryptoFrame" title="CRYPTO / SENTINEL read-only" tabindex="0"></iframe></div></div>
+  <div id="lcd"><canvas id="lcdCv" width="480" height="320"></canvas><div id="sk8Layer" aria-hidden="true"><iframe id="sk8Frame" title="SK8 SPL@ Issue 001" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="sk8Exit" type="button" title="Exit SK8 SPL@ back to ARCADE">EXIT</button></div><div id="arcadePick" aria-hidden="true"><div id="splatCard" class="apCard" role="button" title="Play Spl@ Trail"><span class="t">SPL@ TRAIL</span><span class="s">SNAKE-STYLE RUN</span><span class="p">PLAY NOW</span></div><div id="wcCard" class="apCard" role="button" title="Play Weird City '97"><span class="t">WEIRD CITY '97</span><span class="c">PLAY NOW</span></div></div><div id="wcToast">WEIRD CITY '97: COMING SOON!</div><div id="wcLayer" aria-hidden="true"><iframe id="wcFrame" title="Weird City '97" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="wcExit" type="button" title="Exit Weird City '97 back to ARCADE">EXIT</button></div><div id="splatLayer" aria-hidden="true"><iframe id="splatFrame" title="Spl@ Trail" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="splatExit" type="button" title="Exit Spl@ Trail back to ARCADE">EXIT</button></div><div id="cryptoLayer" aria-hidden="true"><iframe id="cryptoFrame" title="CRYPTO / SENTINEL read-only" tabindex="0"></iframe></div></div>
   <div class="dpad">
     <div class="arm h"></div><div class="arm v"></div>
     <div class="dbtn u" data-b="up">▲</div><div class="dbtn d" data-b="down">▼</div><div class="dbtn l" data-b="left">◀</div><div class="dbtn r" data-b="right">▶</div>
@@ -764,9 +770,45 @@ $('#sk8Exit').addEventListener('click', e => {
   M._sim_set_screen(ARCADE_SCREEN);
   sk8Sync();
 });
-// ---------- Spl@ Trail: ARCADE right card -> Spl@ Trail (bundled ./splat/) + Weird City '97 coming soon ----------
+// ---------- Spl@ Trail: ARCADE right card -> Spl@ Trail (bundled ./splat/) ----------
 const splatLayer = $('#splatLayer'), splatFrame = $('#splatFrame'), arcadePick = $('#arcadePick'), wcToast = $('#wcToast');
 let splatActive = false, splatPrevMask = 0, wcToastTimer = 0;
+// ---------- Weird City '97: ARCADE card -> Level 1 (bundled ./weirdcity/) ----------
+const wcLayer = $('#wcLayer'), wcFrame = $('#wcFrame');
+let wcActive = false, wcPrevMask = 0;
+const WC_KEYS = { 1: ['ArrowLeft', 'ArrowLeft'], 2: ['ArrowRight', 'ArrowRight'], 4: ['ArrowDown', 'ArrowDown'], 8: ['ArrowUp', 'ArrowUp'],
+                  16: ['Space', 'Space'], 32: ['KeyX', 'x'], 64: ['Enter', 'Enter'], 256: ['Tab', 'Tab'] };
+function wcSendKey(type, bit) {
+  const k = WC_KEYS[bit]; if (!k) return;
+  try { wcFrame.contentWindow.dispatchEvent(new KeyboardEvent(type, { key: k[1], code: k[0], bubbles: true, cancelable: true })); } catch (e) {}
+}
+function wcStyleFrame() {
+  try {
+    const d = wcFrame.contentDocument; if (!d || !d.body) return;
+    if (!d.getElementById('simEmbedCss')) {
+      const st = d.createElement('style'); st.id = 'simEmbedCss';
+      st.textContent = 'html,body{width:480px;height:320px;min-height:0;overflow:hidden;background:#000!important}body{display:block!important}canvas{display:block;width:480px!important;height:320px!important;image-rendering:pixelated}';
+      d.head.appendChild(st);
+    }
+    d.defaultView.dispatchEvent(new Event('resize'));
+  } catch (e) {}
+}
+wcFrame.addEventListener('load', () => { if (wcFrame.getAttribute('src')) { wcStyleFrame(); try { wcFrame.contentWindow.focus(); } catch (e) {} } });
+function wcOpen() {
+  wcActive = true; wcPrevMask = 0;
+  wcFrame.src = './weirdcity/index.html?embed=handheld&t=' + Date.now();
+  wcLayer.classList.add('on'); wcLayer.setAttribute('aria-hidden', 'false');
+  arcadePickSync();
+}
+function wcClose() {
+  if (!wcActive) return;
+  wcActive = false;
+  for (const b in WC_KEYS) if (wcPrevMask & +b) wcSendKey('keyup', +b);
+  wcPrevMask = 0;
+  wcLayer.classList.remove('on'); wcLayer.setAttribute('aria-hidden', 'true');
+  wcFrame.removeAttribute('src');
+  try { cv.focus(); } catch (e) {}
+}
 const SPLAT_KEYS = { 1: ['ArrowLeft', 'ArrowLeft'], 2: ['ArrowRight', 'ArrowRight'], 4: ['ArrowDown', 'ArrowDown'], 8: ['ArrowUp', 'ArrowUp'],
                      16: ['Enter', 'Enter'], 32: ['Escape', 'Escape'], 64: ['Enter', 'Enter'] };
 function splatSendKey(type, bit) {
@@ -802,13 +844,14 @@ function splatClose() {
 }
 function arcadePickSync() {
   if (!M) return;
-  const onArcade = M._sim_screen() === ARCADE_SCREEN && !splatActive;
+  const onArcade = M._sim_screen() === ARCADE_SCREEN && !splatActive && !wcActive;
   if (arcadePick.classList.contains('on') !== onArcade) {
     arcadePick.classList.toggle('on', onArcade);
     arcadePick.setAttribute('aria-hidden', onArcade ? 'false' : 'true');
     if (!onArcade) wcToast.classList.remove('on');
   }
   if (splatActive && M._sim_screen() !== ARCADE_SCREEN) splatClose();
+  if (wcActive && M._sim_screen() !== ARCADE_SCREEN) wcClose();
   if (splatActive) {
     let mask = btnMask; held.forEach(b => mask |= b);
     for (const b in SPLAT_KEYS) {
@@ -818,14 +861,30 @@ function arcadePickSync() {
     }
     splatPrevMask = mask;
   }
+  if (wcActive) {
+    let mask = btnMask; held.forEach(b => mask |= b);
+    for (const b in WC_KEYS) {
+      const bit = +b, now = !!(mask & bit), was = !!(wcPrevMask & bit);
+      if (now && !was) wcSendKey('keydown', bit);
+      if (!now && was) wcSendKey('keyup', bit);
+    }
+    wcPrevMask = mask;
+  }
 }
 setInterval(arcadePickSync, 16);
 $('#splatCard').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
 $('#splatCard').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); beep(1040, 60); splatOpen(); });
 $('#wcCard').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
 $('#wcCard').addEventListener('click', e => {
-  e.preventDefault(); e.stopPropagation(); beep(460, 40);
-  wcToast.classList.add('on'); clearTimeout(wcToastTimer); wcToastTimer = setTimeout(() => wcToast.classList.remove('on'), 1800);
+  e.preventDefault(); e.stopPropagation(); beep(1040, 60); wcOpen();
+});
+$('#wcExit').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+$('#wcExit').addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation();
+  beep(520, 35);
+  wcClose();
+  if (M._sim_screen() !== ARCADE_SCREEN) M._sim_set_screen(ARCADE_SCREEN);
+  arcadePickSync();
 });
 $('#splatExit').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
 $('#splatExit').addEventListener('click', e => {
@@ -836,6 +895,7 @@ $('#splatExit').addEventListener('click', e => {
   arcadePickSync();
 });
 window.addEventListener('blur', () => { if (splatActive) { for (const b in SPLAT_KEYS) if (splatPrevMask & +b) splatSendKey('keyup', +b); splatPrevMask = 0; } });
+window.addEventListener('blur', () => { if (wcActive) { for (const b in WC_KEYS) if (wcPrevMask & +b) wcSendKey('keyup', +b); wcPrevMask = 0; } });
 
 // keyboard while the game iframe has focus: keep the simulator shell buttons (MENU pill) in sync is not needed; forward shell-only keys
 window.addEventListener('blur', () => { if (sk8Active) { for (const b in SK8_KEYS) if (sk8PrevMask & +b) sk8SendKey('keyup', +b); sk8PrevMask = 0; held.clear(); } });
