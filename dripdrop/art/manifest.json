@@ -1,0 +1,445 @@
+{
+  "game": "Drip Drop",
+  "version": "v2",
+  "date": "2026-12-19",
+  "brand": "Chipee Originals",
+  "genre": "Blacklight Neon Puyo Puyo / Tetris Falling-Piece Puzzle",
+  "target": {
+    "device": "WT32-SC01 Plus",
+    "resolution": [
+      480,
+      320
+    ],
+    "colorFormat": "RGB565",
+    "paletteFile": "palette.json",
+    "paletteColors": 34
+  },
+  "wellLayout": {
+    "origin": [
+      160,
+      44
+    ],
+    "cellSize": 20,
+    "cols": 8,
+    "rows": 12,
+    "size": [
+      160,
+      240
+    ],
+    "dangerLineY": 84,
+    "leftPanel": {
+      "reactorBox": [
+        68,
+        46,
+        52,
+        52
+      ],
+      "reactorPortraitOrigin": [
+        70,
+        48
+      ],
+      "chainBox": [
+        42,
+        128,
+        104,
+        56
+      ],
+      "feverBox": [
+        42,
+        192,
+        104,
+        96
+      ],
+      "feverBarSlot": [
+        47,
+        230,
+        94,
+        14
+      ]
+    },
+    "rightPanel": {
+      "nextBox": [
+        342,
+        48,
+        36,
+        60
+      ],
+      "holdBox": [
+        396,
+        48,
+        36,
+        60
+      ],
+      "scoreBox": [
+        335,
+        124,
+        104,
+        50
+      ],
+      "highBox": [
+        335,
+        182,
+        104,
+        50
+      ],
+      "levelBox": [
+        335,
+        240,
+        104,
+        48
+      ]
+    }
+  },
+  "assets": [
+    {
+      "file": "title_logo.png",
+      "width": 320,
+      "height": 96,
+      "type": "logo",
+      "transparent": true
+    },
+    {
+      "file": "slime_blobs.png",
+      "width": 320,
+      "height": 160,
+      "type": "spritesheet",
+      "frameWidth": 20,
+      "frameHeight": 20,
+      "cols": 16,
+      "rows": 8,
+      "transparent": true,
+      "rowsLegend": [
+        "acid_lime",
+        "electric_cyan",
+        "hot_magenta",
+        "tangerine_orange",
+        "ultraviolet_purple",
+        "garbage_chrome",
+        "ghosts_danger_droplets",
+        "blink_fever_tjunctions"
+      ],
+      "colsLegend": [
+        "standalone_idle",
+        "standalone_squish",
+        "conn_right",
+        "conn_left",
+        "conn_lr",
+        "conn_down",
+        "conn_up",
+        "conn_ud",
+        "conn_dr",
+        "conn_dl",
+        "conn_ur",
+        "conn_ul",
+        "conn_center",
+        "hyped_pop",
+        "pop_burst_0",
+        "pop_burst_1"
+      ]
+    },
+    {
+      "file": "shroom_pieces.png",
+      "width": 240,
+      "height": 80,
+      "type": "spritesheet",
+      "frameWidth": 20,
+      "frameHeight": 20,
+      "cols": 12,
+      "rows": 4,
+      "transparent": true,
+      "sprites": {
+        "shroom_lime": {
+          "row": 0,
+          "cols": [
+            0,
+            1,
+            2
+          ],
+          "frames": [
+            "pulse0",
+            "pulse1",
+            "pop"
+          ]
+        },
+        "shroom_cyan": {
+          "row": 0,
+          "cols": [
+            3,
+            4,
+            5
+          ],
+          "frames": [
+            "pulse0",
+            "pulse1",
+            "pop"
+          ]
+        },
+        "shroom_magenta": {
+          "row": 0,
+          "cols": [
+            6,
+            7,
+            8
+          ],
+          "frames": [
+            "pulse0",
+            "pulse1",
+            "pop"
+          ]
+        },
+        "shroom_orange": {
+          "row": 0,
+          "cols": [
+            9,
+            10,
+            11
+          ],
+          "frames": [
+            "pulse0",
+            "pulse1",
+            "pop"
+          ]
+        },
+        "shroom_purple": {
+          "row": 1,
+          "cols": [
+            0,
+            1,
+            2
+          ],
+          "frames": [
+            "pulse0",
+            "pulse1",
+            "pop"
+          ]
+        },
+        "shroom_rainbow": {
+          "row": 1,
+          "cols": [
+            3,
+            4,
+            5,
+            6
+          ],
+          "frames": [
+            "cycle0",
+            "cycle1",
+            "cycle2",
+            "cycle3"
+          ]
+        },
+        "shroom_bomb": {
+          "row": 1,
+          "cols": [
+            7,
+            8
+          ],
+          "frames": [
+            "tick0",
+            "tick1"
+          ]
+        },
+        "shroom_bomb_blast": {
+          "row": 1,
+          "cols": [
+            9,
+            10,
+            11
+          ],
+          "frames": [
+            "blast0",
+            "blast1",
+            "blast2"
+          ]
+        },
+        "shroom_squish_5cols": {
+          "row": 2,
+          "cols": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "shroom_hyped_5cols": {
+          "row": 2,
+          "cols": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        "shroom_rainbow_pop": {
+          "row": 2,
+          "cols": [
+            10,
+            11
+          ]
+        },
+        "spore_particles": {
+          "row": 3,
+          "cols": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        "fever_crowned_shrooms": {
+          "row": 3,
+          "cols": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "file": "mascot_reactors.png",
+      "width": 288,
+      "height": 96,
+      "type": "spritesheet",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "cols": 6,
+      "rows": 2,
+      "transparent": true,
+      "sprites": {
+        "squatch_idle": [
+          0,
+          0,
+          48,
+          48
+        ],
+        "squatch_hyped": [
+          48,
+          0,
+          48,
+          48
+        ],
+        "dead_shift_idle": [
+          96,
+          0,
+          48,
+          48
+        ],
+        "dead_shift_hyped": [
+          144,
+          0,
+          48,
+          48
+        ],
+        "alien_idle": [
+          192,
+          0,
+          48,
+          48
+        ],
+        "alien_hyped": [
+          240,
+          0,
+          48,
+          48
+        ],
+        "squatch_danger": [
+          0,
+          48,
+          48,
+          48
+        ],
+        "squatch_fever": [
+          48,
+          48,
+          48,
+          48
+        ],
+        "dead_shift_danger": [
+          96,
+          48,
+          48,
+          48
+        ],
+        "dead_shift_fever": [
+          144,
+          48,
+          48,
+          48
+        ],
+        "alien_danger": [
+          192,
+          48,
+          48,
+          48
+        ],
+        "alien_fever": [
+          240,
+          48,
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "file": "combo_fx.png",
+      "width": 128,
+      "height": 64,
+      "type": "atlas",
+      "transparent": true
+    },
+    {
+      "file": "hud_ui.png",
+      "width": 192,
+      "height": 64,
+      "type": "atlas",
+      "transparent": true
+    },
+    {
+      "file": "well_frame.png",
+      "width": 480,
+      "height": 320,
+      "type": "frame",
+      "transparent": true
+    },
+    {
+      "file": "bg_drip_layer0_void.png",
+      "width": 480,
+      "height": 320,
+      "type": "parallax",
+      "layer": 0,
+      "transparent": false,
+      "seamlessHorizontal": true
+    },
+    {
+      "file": "bg_drip_layer1_shrooms.png",
+      "width": 480,
+      "height": 320,
+      "type": "parallax",
+      "layer": 1,
+      "transparent": true,
+      "seamlessHorizontal": true
+    }
+  ],
+  "previews": [
+    {
+      "file": "drip_drop_v2_preview.png",
+      "width": 960,
+      "height": 640,
+      "scale": 2
+    },
+    {
+      "file": "drip_drop_v2_sheets.png",
+      "width": 960,
+      "height": 960,
+      "scale": 2
+    }
+  ]
+}

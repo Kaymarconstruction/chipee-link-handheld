@@ -1,0 +1,38 @@
+GIMP Palette
+Name: Sk8 Splat Neon-on-True-Black
+Columns: 8
+#
+  0   0   0	void
+  8   4  16	ink
+ 16   8  33	night_deep
+ 33  16  74	night_violet
+ 57  16 123	uv_deep
+107  28 214	uv_purple
+156  77 255	uv_bright
+140   8  90	magenta_deep
+255  44 181	hot_magenta
+255 121 222	magenta_light
+173  56   0	orange_deep
+255 121  24	tangerine
+255 178  66	orange_light
+ 41 121   0	lime_deep
+140 255  24	acid_lime
+206 255 107	lime_glow
+  0 105 140	cyan_deep
+ 24 231 255	electric_cyan
+156 247 255	cyan_glow
+255 235  57	yellow_gold
+247 243 231	bone
+189 186 173	bone_shade
+ 57  32  16	fur_dark
+123  69  33	fur_brown
+173 101  41	fur_mid
+214 138  66	fur_light
+ 41  40  49	face_dark
+ 24  56  41	alien_dark
+ 57 105  66	alien_mid
+ 24  24  33	concrete_dark
+ 49  52  74	concrete_mid
+ 90  89 123	concrete_light
+247 178 123	peach_face
+222 219 231	silver
