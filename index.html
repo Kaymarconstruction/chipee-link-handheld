@@ -321,6 +321,22 @@ body{background:radial-gradient(ellipse at 50% 0%,#1b1233 0%,#0a0714 55%,#05040a
 #wcLayer iframe{position:absolute;inset:0;width:480px;height:320px;border:0;background:#000;display:block;}
 #wcExit{position:absolute;left:412px;top:3px;width:62px;height:24px;z-index:41;border-radius:12px;border:2px solid #FF2CB5;background:rgba(8,4,16,.88);color:#FF79DE;font:700 12px 'Pixelify Sans',monospace;letter-spacing:1px;cursor:pointer;padding:0;line-height:20px;touch-action:none;}
 #wcExit:active{filter:brightness(1.5);}
+/* ---------- Drip Drop: ARCADE left card split with SK8 SPL@ (bundled ./dripdrop/), handheld overlay only ---------- */
+#arcadePick{left:28px;width:424px;}
+#arcadePick #splatCard,#arcadePick #wcCard{left:218px;}
+#sk8Card{left:0;top:0;height:136px;background:#080410;border:2px solid #18E7FF;color:#F7F3E7;}
+#sk8Card .t{display:block;margin-top:8px;font:700 26px/1 'Pixelify Sans',monospace;color:#18E7FF;letter-spacing:1px;}
+#sk8Card .s{display:block;margin-top:6px;font:700 12px/1 'Pixelify Sans',monospace;color:#BDBAAD;letter-spacing:1px;}
+#sk8Card .h{display:block;margin-top:6px;font:700 13px/1 'Pixelify Sans',monospace;color:#FFEB39;letter-spacing:1px;}
+#sk8Card .p{position:absolute;left:30px;bottom:10px;width:146px;height:32px;border-radius:12px;background:#8CFF18;color:#000;font:700 16px/32px 'Pixelify Sans',monospace;}
+#ddCard{left:0;top:144px;height:80px;background:#100821;border:2px solid #8CFF18;color:#8CFF18;}
+#ddCard .t{display:block;margin-top:7px;font:700 20px/1 'Pixelify Sans',monospace;letter-spacing:1px;}
+#ddCard .c{position:absolute;left:28px;bottom:7px;width:150px;height:28px;border-radius:10px;background:#8CFF18;color:#000;font:700 14px/28px 'Pixelify Sans',monospace;box-sizing:border-box;}
+#ddLayer{position:absolute;inset:0;z-index:40;display:none;background:#000;}
+#ddLayer.on{display:block;}
+#ddLayer iframe{position:absolute;inset:0;width:480px;height:320px;border:0;background:#000;display:block;}
+#ddExit{position:absolute;left:8px;top:4px;width:62px;height:24px;z-index:41;border-radius:12px;border:2px solid #8CFF18;background:rgba(8,4,16,.88);color:#CEFF6B;font:700 12px 'Pixelify Sans',monospace;letter-spacing:1px;cursor:pointer;padding:0;line-height:20px;touch-action:none;}
+#ddExit:active{filter:brightness(1.5);}
 </style>
 
 </head>
@@ -479,7 +495,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#1b1233 0%,#0a0714 55%,#05040a
 </svg></div>
   <div class="model">CHIPEE LINK · WT32-SC01 PLUS</div>
   <div class="screen-bezel"></div>
-  <div id="lcd"><canvas id="lcdCv" width="480" height="320"></canvas><div id="sk8Layer" aria-hidden="true"><iframe id="sk8Frame" title="SK8 SPL@ Issue 001" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="sk8Exit" type="button" title="Exit SK8 SPL@ back to ARCADE">EXIT</button></div><div id="arcadePick" aria-hidden="true"><div id="splatCard" class="apCard" role="button" title="Play Spl@ Trail"><span class="t">SPL@ TRAIL</span><span class="s">SNAKE-STYLE RUN</span><span class="p">PLAY NOW</span></div><div id="wcCard" class="apCard" role="button" title="Play Weird City '97"><span class="t">WEIRD CITY '97</span><span class="c">PLAY NOW</span></div></div><div id="wcToast">WEIRD CITY '97: COMING SOON!</div><div id="wcLayer" aria-hidden="true"><iframe id="wcFrame" title="Weird City '97" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="wcExit" type="button" title="Exit Weird City '97 back to ARCADE">EXIT</button></div><div id="splatLayer" aria-hidden="true"><iframe id="splatFrame" title="Spl@ Trail" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="splatExit" type="button" title="Exit Spl@ Trail back to ARCADE">EXIT</button></div><div id="cryptoLayer" aria-hidden="true"><iframe id="cryptoFrame" title="CRYPTO / SENTINEL read-only" tabindex="0"></iframe></div></div>
+  <div id="lcd"><canvas id="lcdCv" width="480" height="320"></canvas><div id="sk8Layer" aria-hidden="true"><iframe id="sk8Frame" title="SK8 SPL@ Issue 001" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="sk8Exit" type="button" title="Exit SK8 SPL@ back to ARCADE">EXIT</button></div><div id="arcadePick" aria-hidden="true"><div id="sk8Card" class="apCard" role="button" title="Play SK8 SPL@"><span class="t">SK8 SPL@</span><span class="s">5-LEVEL SKATE</span><span class="h" id="sk8Hi">HI: 4250</span><span class="p">PLAY NOW</span></div><div id="ddCard" class="apCard" role="button" title="Play Drip Drop"><span class="t">DRIP DROP</span><span class="c">PLAY NOW</span></div><div id="splatCard" class="apCard" role="button" title="Play Spl@ Trail"><span class="t">SPL@ TRAIL</span><span class="s">SNAKE-STYLE RUN</span><span class="p">PLAY NOW</span></div><div id="wcCard" class="apCard" role="button" title="Play Weird City '97"><span class="t">WEIRD CITY '97</span><span class="c">PLAY NOW</span></div></div><div id="wcToast">WEIRD CITY '97: COMING SOON!</div><div id="wcLayer" aria-hidden="true"><iframe id="wcFrame" title="Weird City '97" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="wcExit" type="button" title="Exit Weird City '97 back to ARCADE">EXIT</button></div><div id="splatLayer" aria-hidden="true"><iframe id="splatFrame" title="Spl@ Trail" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="splatExit" type="button" title="Exit Spl@ Trail back to ARCADE">EXIT</button></div><div id="ddLayer" aria-hidden="true"><iframe id="ddFrame" title="Drip Drop" allow="autoplay; fullscreen" tabindex="0"></iframe><button id="ddExit" type="button" title="Exit Drip Drop back to ARCADE">EXIT</button></div><div id="cryptoLayer" aria-hidden="true"><iframe id="cryptoFrame" title="CRYPTO / SENTINEL read-only" tabindex="0"></iframe></div></div>
   <div class="dpad">
     <div class="arm h"></div><div class="arm v"></div>
     <div class="dbtn u" data-b="up">▲</div><div class="dbtn d" data-b="down">▼</div><div class="dbtn l" data-b="left">◀</div><div class="dbtn r" data-b="right">▶</div>
@@ -844,7 +860,7 @@ function splatClose() {
 }
 function arcadePickSync() {
   if (!M) return;
-  const onArcade = M._sim_screen() === ARCADE_SCREEN && !splatActive && !wcActive;
+  const onArcade = M._sim_screen() === ARCADE_SCREEN && !splatActive && !wcActive && !ddActive;
   if (arcadePick.classList.contains('on') !== onArcade) {
     arcadePick.classList.toggle('on', onArcade);
     arcadePick.setAttribute('aria-hidden', onArcade ? 'false' : 'true');
@@ -852,6 +868,7 @@ function arcadePickSync() {
   }
   if (splatActive && M._sim_screen() !== ARCADE_SCREEN) splatClose();
   if (wcActive && M._sim_screen() !== ARCADE_SCREEN) wcClose();
+  if (ddActive && M._sim_screen() !== ARCADE_SCREEN) ddClose();
   if (splatActive) {
     let mask = btnMask; held.forEach(b => mask |= b);
     for (const b in SPLAT_KEYS) {
@@ -870,6 +887,16 @@ function arcadePickSync() {
     }
     wcPrevMask = mask;
   }
+  if (ddActive) {
+    let mask = btnMask; held.forEach(b => mask |= b);
+    for (const b in DD_KEYS) {
+      const bit = +b, now = !!(mask & bit), was = !!(ddPrevMask & bit);
+      if (now && !was) ddSendKey('keydown', bit);
+      if (!now && was) ddSendKey('keyup', bit);
+    }
+    ddPrevMask = mask;
+  }
+  const hi = $('#sk8Hi'); if (hi) hi.textContent = sk8HiText();
 }
 setInterval(arcadePickSync, 16);
 $('#splatCard').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
@@ -896,6 +923,71 @@ $('#splatExit').addEventListener('click', e => {
 });
 window.addEventListener('blur', () => { if (splatActive) { for (const b in SPLAT_KEYS) if (splatPrevMask & +b) splatSendKey('keyup', +b); splatPrevMask = 0; } });
 window.addEventListener('blur', () => { if (wcActive) { for (const b in WC_KEYS) if (wcPrevMask & +b) wcSendKey('keyup', +b); wcPrevMask = 0; } });
+
+// ---------- Drip Drop: ARCADE card -> falling-pair puzzle (bundled ./dripdrop/) ----------
+const ddLayer = $('#ddLayer'), ddFrame = $('#ddFrame');
+let ddActive = false, ddPrevMask = 0;
+const DD_KEYS = { 1: ['ArrowLeft', 'ArrowLeft'], 2: ['ArrowRight', 'ArrowRight'], 4: ['ArrowDown', 'ArrowDown'], 8: ['ArrowUp', 'ArrowUp'],
+                  16: ['Space', 'Space'], 32: ['KeyX', 'x'], 64: ['Enter', 'Enter'], 256: ['Tab', 'Tab'] };
+function ddSendKey(type, bit) {
+  const k = DD_KEYS[bit]; if (!k) return;
+  try { ddFrame.contentWindow.dispatchEvent(new KeyboardEvent(type, { key: k[1], code: k[0], bubbles: true, cancelable: true })); } catch (e) {}
+}
+function ddStyleFrame() {
+  try {
+    const d = ddFrame.contentDocument; if (!d || !d.body) return;
+    if (!d.getElementById('simEmbedCss')) {
+      const st = d.createElement('style'); st.id = 'simEmbedCss';
+      st.textContent = 'html,body{width:480px;height:320px;min-height:0;overflow:hidden;background:#000!important}body{display:block!important}canvas{display:block;width:480px!important;height:320px!important;image-rendering:pixelated}';
+      d.head.appendChild(st);
+    }
+    d.defaultView.dispatchEvent(new Event('resize'));
+  } catch (e) {}
+}
+ddFrame.addEventListener('load', () => { if (ddFrame.getAttribute('src')) { ddStyleFrame(); try { ddFrame.contentWindow.focus(); } catch (e) {} } });
+function ddOpen() {
+  ddActive = true; ddPrevMask = 0;
+  ddFrame.src = './dripdrop/index.html?embed=handheld&t=' + Date.now();
+  ddLayer.classList.add('on'); ddLayer.setAttribute('aria-hidden', 'false');
+  arcadePickSync();
+}
+function ddClose() {
+  if (!ddActive) return;
+  ddActive = false;
+  for (const b in DD_KEYS) if (ddPrevMask & +b) ddSendKey('keyup', +b);
+  ddPrevMask = 0;
+  ddLayer.classList.remove('on'); ddLayer.setAttribute('aria-hidden', 'true');
+  ddFrame.removeAttribute('src');
+  try { cv.focus(); } catch (e) {}
+}
+function sk8HiText() {
+  try {
+    const raw = localStorage.getItem('sk8_splat_leaderboards_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const top = parsed && parsed.overall && parsed.overall[0] && parsed.overall[0].score;
+      if (top) return 'HI: ' + top;
+    }
+  } catch (e) {}
+  return 'HI: 4250';
+}
+$('#sk8Card').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+$('#sk8Card').addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation(); beep(1040, 60);
+  M._sim_set_screen(SK8_SCREEN);
+  sk8Sync();
+});
+$('#ddCard').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+$('#ddCard').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); beep(1040, 60); ddOpen(); });
+$('#ddExit').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+$('#ddExit').addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation();
+  beep(520, 35);
+  ddClose();
+  if (M._sim_screen() !== ARCADE_SCREEN) M._sim_set_screen(ARCADE_SCREEN);
+  arcadePickSync();
+});
+window.addEventListener('blur', () => { if (ddActive) { for (const b in DD_KEYS) if (ddPrevMask & +b) ddSendKey('keyup', +b); ddPrevMask = 0; } });
 
 // keyboard while the game iframe has focus: keep the simulator shell buttons (MENU pill) in sync is not needed; forward shell-only keys
 window.addEventListener('blur', () => { if (sk8Active) { for (const b in SK8_KEYS) if (sk8PrevMask & +b) sk8SendKey('keyup', +b); sk8PrevMask = 0; held.clear(); } });
