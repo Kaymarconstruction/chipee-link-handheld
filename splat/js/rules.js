@@ -17,7 +17,7 @@ export const ARENAS = {
     originX: 0,
     originY: 32,
     v0: 4.5,  // PB-59: was 4.0
-    vMax: 10.0,
+    vMax: 4.5,  // ROC PB-68: landscape speed holds steady at 4.5
     tau: TAU,
   },
   round: {
@@ -126,10 +126,10 @@ export function mulberry32(seed) {
 
 export const SPEED_CHECKPOINTS_480 = [
   [0, 4.5],
-  [30, 5.98],
-  [60, 7.3],
-  [90, 8.19],
-  [120, 8.79],
-  [180, 9.46],
-  [240, 9.76],
+  [30, 4.5],
+  [60, 4.5],
+  [90, 4.5],
+  [120, 4.5],
+  [180, 4.5],
+  [240, 4.5],
 ];

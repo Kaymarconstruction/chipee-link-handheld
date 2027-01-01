@@ -4,7 +4,7 @@ import { drawTextShadow, textWidth } from './font.js';
 import { sfx } from './audio.js';
 
 // Round leaderboard tabs: 5 tabs kept inside the circular safe zone
-const RT_X0 = 132, RT_STEP = 44, RT_W = 40;
+const RT_X0 = 108, RT_STEP = 36, RT_W = 34;
 
 const STORAGE_KEY = 'sk8_splat_leaderboards_v1';
 const INITIALS_KEY = 'sk8_splat_last_initials_v1';
@@ -16,6 +16,8 @@ export const LB_TABS = [
   { key: 'lvl2', label: 'LVL 2', short: 'L2', max: 6, color: PAL.magenta },
   { key: 'lvl3', label: 'LVL 3', short: 'L3', max: 6, color: PAL.orange },
   { key: 'lvl4', label: 'LVL 4', short: 'L4', max: 6, color: PAL.cyan },
+  { key: 'lvl5', label: 'LVL 5', short: 'L5', max: 6, color: PAL.magenta },
+  { key: 'lvl6', label: 'LVL 6', short: 'L6', max: 6, color: PAL.lime },
 ];
 
 const SEED_DATA = {
@@ -54,6 +56,18 @@ const SEED_DATA = {
     { initials: 'CHI', score: 9000, skater: 'CHIPEE', level: 4, isPlayer: false },
     { initials: 'DSH', score: 7200, skater: 'DEAD SHIFT', level: 4, isPlayer: false },
     { initials: 'SQT', score: 5800, skater: 'SQUATCH', level: 4, isPlayer: false },
+  ],
+  lvl5: [
+    { initials: 'CHI', score: 12200, skater: 'CHIPEE', level: 5, isPlayer: false },
+    { initials: 'DSH', score: 9600, skater: 'DEAD SHIFT', level: 5, isPlayer: false },
+    { initials: 'SQT', score: 7000, skater: 'SQUATCH', level: 5, isPlayer: false },
+    { initials: 'SK8', score: 4300, skater: 'CHIPEE', level: 5, isPlayer: false },
+  ],
+  lvl6: [
+    { initials: 'CHI', score: 13600, skater: 'CHIPEE', level: 6, isPlayer: false },
+    { initials: 'DSH', score: 10700, skater: 'DEAD SHIFT', level: 6, isPlayer: false },
+    { initials: 'SQT', score: 7800, skater: 'SQUATCH', level: 6, isPlayer: false },
+    { initials: 'SK8', score: 4800, skater: 'CHIPEE', level: 6, isPlayer: false },
   ],
 };
 
@@ -147,7 +161,7 @@ export function sanitizeInitials(raw) {
 }
 
 function levelKey(levelIdx) {
-  const n = Math.max(0, Math.min(3, Number(levelIdx) || 0));
+  const n = Math.max(0, Math.min(5, Number(levelIdx) || 0));
   return 'lvl' + (n + 1);
 }
 
@@ -175,7 +189,7 @@ export function submitScore(levelIdx, initials, score, skater = 'CHIPEE') {
   const data = getLeaderboard();
   const clean = saveLastInitials(initials);
   const pts = Math.max(0, Math.round(Number(score) || 0));
-  const lvlNum = Math.max(1, Math.min(4, (Number(levelIdx) || 0) + 1));
+  const lvlNum = Math.max(1, Math.min(6, (Number(levelIdx) || 0) + 1));
   const skaterName = String(skater || 'CHIPEE').toUpperCase().replace('ALIEN', 'CHIPEE').replace('DEAD_SHIFT', 'DEAD SHIFT');
   const entry = { initials: clean, score: pts, skater: skaterName, level: lvlNum, isPlayer: true, at: Date.now() };
 
@@ -340,7 +354,7 @@ export function updateLeaderboardScreen(lbState, inp, clicks, onBack) {
       }
     } else {
       if (c.y >= 38 && c.y <= 64) {
-        const idx = Math.floor((c.x - 20) / 88);
+        const idx = Math.floor((c.x - 16) / 64);
         if (idx >= 0 && idx < LB_TABS.length) { lbState.tabIdx = idx; sfx.ui(); }
       } else if (c.y >= 282) {
         sfx.ui(); onBack(); return;
@@ -413,14 +427,14 @@ export function drawLeaderboardScreen(ctx, lbState, tick) {
   drawTextShadow(ctx, 'SK8 SPL@ - ARCADE HIGH SCORES', cx, 12, PAL.yellow, '#07060d', 1, 'center');
 
   LB_TABS.forEach((t, i) => {
-    const tx = 20 + i * 88;
+    const tx = 16 + i * 64;
     const sel = i === lbState.tabIdx;
     ctx.fillStyle = sel ? '#241545' : '#0e0a1a';
-    ctx.fillRect(tx, 38, 84, 22);
+    ctx.fillRect(tx, 38, 60, 22);
     ctx.strokeStyle = sel ? t.color : '#3a2a66';
     ctx.lineWidth = sel ? 2 : 1;
-    ctx.strokeRect(tx, 38, 84, 22);
-    drawTextShadow(ctx, t.label, tx + 42, 45, sel ? t.color : '#9e8fd8', '#07060d', 1, 'center');
+    ctx.strokeRect(tx, 38, 60, 22);
+    drawTextShadow(ctx, t.short, tx + 30, 45, sel ? t.color : '#9e8fd8', '#07060d', 1, 'center');
   });
 
   ctx.fillStyle = '#120b24';

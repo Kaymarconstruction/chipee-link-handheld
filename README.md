@@ -1,3 +1,7 @@
-# Chipee Link OS — WT32-SC01 Plus 480×320 Browser Simulator
+# Chipee Arcade
 
-Self-contained browser preview of the Chipee Link OS handheld firmware (WT32-SC01 Plus, 480×320), compiled to WebAssembly. Open `index.html` or visit the Render static site.
+Full-screen browser arcade. Open `index.html` or visit the Render static site.
+
+Games: SK8 SPL@ Levels 1-6, Spl@ Trail, Drip Drop, Cosmic Drift, and Weird City '97 Level 1.
+
+The 480×320 playfield scales to the window, keeps its aspect ratio, and letterboxes in black. EXIT returns to the arcade menu.

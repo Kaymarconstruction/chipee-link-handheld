@@ -1,5 +1,5 @@
-// SK8 SPL@ Campaign Registry - modular Level 1–4 roadmap.
-// All 4 campaign levels (Levels 1–4) are fully playable; Level 5 is teased as Coming Soon.
+// SK8 SPL@ Campaign Registry — Levels 1–6 match the ROC comic campaign.
+// Use Level N / Level Select wording.
 
 export const CAMPAIGN_ISSUES = [
   {
@@ -72,6 +72,42 @@ export const CAMPAIGN_ISSUES = [
       { id: '4-2', name: '4-2 ORBIT RUSH SKY-RAIL COASTER', mode: 'MODE_COASTER_GRIND', shortLabel: 'SKY COASTER', subtitle: 'SECTION 2 - HIGH-SPEED COSMIC RAIL LAP', drained: false },
       { id: '4-3', name: '4-3 3-LANE STARLIGHT LOOP BREAKER', mode: 'MODE_COASTER_GRIND', shortLabel: 'LOOP BREAKER', subtitle: 'SECTION 3 - 4 UNIQUE TRICKS SHATTER 11:59', drained: false },
       { id: '4-4', name: '4-4 BOSS: CAPTAIN GLITCH', mode: 'MODE_BOSS_ARENA', shortLabel: 'GLITCH BOSS', subtitle: 'SECTION 4 - CLOCKTOWER STADIUM 12:00', drained: true },
+    ],
+  },
+  {
+    id: 5,
+    code: 'LEVEL 5',
+    shortCode: 'LVL 5',
+    title: 'MUSHROOM MAYHEM - KING SPORE',
+    world: 'WORLD 04: MUSHROOM MAYHEM',
+    status: 'playable',
+    fragmentsIn: 3,
+    fragmentsOut: 4,
+    fragmentLabel: '3/8 -> 4/8',
+    accent: '#9c4dff',
+    stages: [
+      { id: '5-1', name: '5-1 BOUNCE FOREST', mode: 'MODE_PLATFORMER', shortLabel: 'BOUNCE FOREST', subtitle: 'PLATFORM', drained: false },
+      { id: '5-2', name: '5-2 MYCELIUM RAIL RUSH', mode: 'MODE_RAIL_RUSH', shortLabel: 'MYCELIUM RAILS', subtitle: 'RAIL RUSH', drained: false },
+      { id: '5-3', name: '5-3 SPORE COURT PROMENADE', mode: 'MODE_PLATFORMER', shortLabel: 'SPORE COURT', subtitle: 'PLATFORM', drained: true },
+      { id: '5-4', name: '5-4 BOSS: KING SPORE', mode: 'MODE_BOSS_ARENA', shortLabel: 'KING SPORE', subtitle: 'BOSS', drained: true },
+    ],
+  },
+  {
+    id: 6,
+    code: 'LEVEL 6',
+    shortCode: 'LVL 6',
+    title: 'TOXIC DRIPWORKS - SLUDGEZILLA',
+    world: 'WORLD 05: TOXIC DRIPWORKS',
+    status: 'playable',
+    fragmentsIn: 4,
+    fragmentsOut: 5,
+    fragmentLabel: '4/8 -> 5/8',
+    accent: '#18e7ff',
+    stages: [
+      { id: '6-1', name: '6-1 VAT YARDS ENTRY', mode: 'MODE_PLATFORMER', shortLabel: 'VAT YARDS', subtitle: 'PLATFORM', drained: false },
+      { id: '6-2', name: '6-2 CONVEYOR ESCAPE', mode: 'MODE_CONVEYOR', shortLabel: 'CONVEYOR', subtitle: 'CONVEYOR', drained: false },
+      { id: '6-3', name: '6-3 UNDERGROUND PIPES', mode: 'MODE_PLATFORMER', shortLabel: 'PAINT PIPES', subtitle: 'PLATFORM', drained: true },
+      { id: '6-4', name: '6-4 BOSS: SLUDGEZILLA', mode: 'MODE_BOSS_ARENA', shortLabel: 'SLUDGEZILLA', subtitle: 'BOSS', drained: true },
     ],
   },
 ];

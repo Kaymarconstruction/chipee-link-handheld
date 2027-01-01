@@ -183,11 +183,59 @@ const BEATS = {
       visual: 'scene_l4_03',
     },
     {
-      speakerIdx: 2, speaker: 'COMING SOON - LEVEL 5 TEASER', accent: PAL.magenta, sfxOnEnter: 'spotlight', hasBakedBox: true, hasTopBanner: true,
-      line1: 'A GIANT PURPLE MUSHROOM PORTAL OPENS! "FIVE TO GO."',
-      line2: 'NEXT LEVEL: MUSHROOM MAYHEM - KING SPORE (COMING SOON)',
+      speakerIdx: 2, speaker: 'NEXT UP - LEVEL 5', accent: PAL.magenta, sfxOnEnter: 'spotlight', hasBakedBox: true, hasTopBanner: true,
+      line1: 'PURPLE MUSHROOM PORTAL OPENS!',
+      line2: 'NEXT: MUSHROOM MAYHEM - KING SPORE',
       visual: 'scene_l4_03',
     },
+  ],
+  i5_intro: [
+    { speakerIdx: 2, speaker: 'WORLD 04 - BOUNCE FOREST', accent: PAL.magenta, sfxOnEnter: 'spotlight',
+      line1: 'WELCOME TO MUSHROOM MAYHEM!', line2: 'ORANGE=BOUNCE, CYAN=GLOW, RED=NO!', visual: 'l5_bg' },
+    { speakerIdx: 2, speaker: 'SQUATCH - FIELD GUIDE', accent: PAL.lime,
+      line1: '"DON\'T TOUCH RED CAPS. SPLAT GREY', line2: 'ONES TO WAKE THEIR BOUNCE BACK UP!"', visual: 'l5_bg' },
+  ],
+  i5_elder: [
+    { speakerIdx: 2, speaker: 'THE ELDER - HOLLOW STUMP', accent: PAL.yellow,
+      line1: '"KING SPORE USED TO LOVE THE JAM.', line2: 'GREY SLIME MADE HIM CRAVE APPLAUSE!"', visual: 'l5_bg' },
+    { speakerIdx: 4, speaker: 'STARDUST - SPOTLIGHT PLAN', accent: PAL.cyan,
+      line1: '"HE DOESN\'T NEED A BEATDOWN. HE', line2: 'NEEDS A JAM! GRAB A CAP DISGUISE!"', visual: 'l5_bg' },
+  ],
+  i5_boss: [
+    { speakerIdx: 3, speaker: 'KING SPORE - THRONE ROOM', accent: PAL.magenta,
+      line1: '"CLAP! CLAP! CLAP! BOW TO THE', line2: 'CROWN OR FACE MY APPLAUSE BLAST!"', visual: 'l5_bg' },
+    { speakerIdx: 4, speaker: 'STARDUST - CROWD BREAKER', accent: PAL.cyan,
+      line1: '"HIS SHIELD FEEDS ON GREY CLAPS!', line2: 'RIDE HIGH RAILS & WAKE THE CROWD!"', visual: 'l5_bg' },
+  ],
+  i5_restored: [
+    { speakerIdx: 0, speaker: 'BOOOOING! - FRAGMENTS 4/8', accent: PAL.lime, sfxOnEnter: 'win',
+      line1: 'KING SPORE: "THAT\'S THE REAL JAM!"', line2: 'ULTRAVIOLET FRAGMENT #4 RECOVERED!', visual: 'l5_bg' },
+    { speakerIdx: 2, speaker: 'LEVEL 6 - TOXIC DRIPWORKS', accent: PAL.magenta,
+      line1: 'GREEN SLUDGE PORTAL BUBBLES UP!', line2: 'NEXT: TOXIC DRIPWORKS - SLUDGEZILLA', visual: 'l6_bg' },
+  ],
+  i6_intro: [
+    { speakerIdx: 0, speaker: 'LEVEL 6 - TOXIC DRIPWORKS', accent: PAL.lime, sfxOnEnter: 'spotlight',
+      line1: 'THE GIANT PAINT VATS ARE RUNNING WILD!', line2: 'SOMETHING IN THERE IS SCRUBBING COLOUR!', visual: 'l6_bg' },
+    { speakerIdx: 2, speaker: 'THE FOREMAN - CONTROL BOOTH', accent: PAL.orange,
+      line1: '"THE SCRUBBER WENT HAYWIRE - SLUDGEZILLA!', line2: 'RIDE THE VAT YARDS + CONVEYOR TO REACH IT!"', visual: 'l6_bg' },
+  ],
+  i6_foreman: [
+    { speakerIdx: 2, speaker: 'THE FOREMAN - PRIME DIRECTIVE', accent: PAL.orange,
+      line1: '"ITS PRIME DIRECTIVE IS: CLEAN ALL PAINT!', line2: 'COAT IT IN SUPER-PAINT + IT SCRUBS ITSELF!"', visual: 'l6_bg' },
+    { speakerIdx: 0, speaker: 'CHIPEE - UNDERGROUND PIPES', accent: PAL.cyan,
+      line1: '"UNDER THE SLUDGE... ALIEN KIDS MURAL!', line2: 'LET\'S HIT THE VAT HALL + PAINT THAT BEAST!"', visual: 'l6_bg' },
+  ],
+  i6_boss: [
+    { speakerIdx: 3, speaker: 'SLUDGEZILLA - VAT HALL', accent: PAL.magenta,
+      line1: '"UNAUTHORISED PIGMENT DETECTED! SCRUBBING!"', line2: 'GRAB FLOOR PAINT CHANNELS + COAT SLUDGEZILLA!', visual: 'l6_bg' },
+    { speakerIdx: 0, speaker: 'CHIPEE - BOSS PLAN', accent: PAL.lime,
+      line1: '"LAUNCH OFF THE CATWALKS FOR BIG SPLATS!', line2: 'OVERLOAD ITS PRIME DIRECTIVE TO FREE IT!"', visual: 'l6_bg' },
+  ],
+  i6_restored: [
+    { speakerIdx: 4, speaker: 'SCRUBBER RESTORED!', accent: PAL.cyan, sfxOnEnter: 'win',
+      line1: '"SELF-SCRUB COMPLETE! CHEST PORTHOLE OPEN!"', line2: 'ELECTRIC CYAN FRAGMENT #5 RECOVERED! (5/8)', visual: 'l6_bg' },
+    { speakerIdx: 2, speaker: 'FIVE OF EIGHT - THREE TO GO!', accent: PAL.yellow,
+      line1: 'A NEON BIG-TOP PORTAL OPENS AHEAD...', line2: 'NEXT: LEVEL 7 - FREAKSHOW CARNIVAL!', visual: 'l6_bg' },
   ],
 };
 
@@ -474,7 +522,7 @@ export function createCutscene(kind, onDone) {
     }
   }
 
-  function draw(ctx, i1, i2, i3, i4) {
+  function draw(ctx, i1, i2, i3, i4, i5, i6) {
     ctx.fillStyle = PAL.void;
     ctx.fillRect(0, 0, W, H);
     const b = currentBeat();
@@ -602,6 +650,10 @@ export function createCutscene(kind, onDone) {
     } else if (b.visual === 'scene_l4_03') {
       const sc = i4 && i4.images['scene_l4_03_captain_glitch_1200.png'];
       if (sc) ctx.drawImage(sc, 0, 0);
+    } else if (b.visual === 'l5_bg' && i5) {
+      for (const l of i5.bg) if (l.img) ctx.drawImage(l.img, 0, 0);
+    } else if (b.visual === 'l6_bg' && i6) {
+      for (const l of i6.bg) if (l.img) ctx.drawImage(l.img, 0, 0);
     }
 
     drawCaption(ctx, i1, i4, b);
