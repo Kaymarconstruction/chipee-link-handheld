@@ -8,10 +8,14 @@ import { loadIssue1Assets } from './issues/issue1_assets.js';
 import { loadIssue2Assets } from './issues/issue2_assets.js';
 import { loadIssue3Assets } from './issues/issue3_assets.js';
 import { loadIssue4Assets } from './issues/issue4_assets.js';
+import { loadIssue5Assets } from './issues/issue5_assets.js';
+import { loadIssue6Assets } from './issues/issue6_assets.js';
 import { buildStage1_1, buildStage1_3 } from './issues/issue1_data.js';
 import { buildStage2_1, buildStage2_2 } from './issues/issue2_data.js';
 import { buildStage3_1 } from './issues/issue3_data.js';
 import { buildStage4_1 } from './issues/issue4_data.js';
+import { buildStage5_1, buildStage5_3 } from './issues/issue5_data.js';
+import { buildStage6_1, buildStage6_3 } from './issues/issue6_data.js';
 import { createPlatformer } from './modes/platformer.js';
 import { createHalfpipe } from './modes/halfpipe.js';
 import { createCoaster } from './modes/coaster.js';
@@ -19,6 +23,10 @@ import { createDownhill } from './modes/downhill.js';
 import { createBossArena } from './modes/boss_arena.js';
 import { createTimberBossArena } from './modes/boss_timber.js';
 import { createGlitchBossArena } from './modes/boss_glitch.js';
+import { createMyceliumRail } from './modes/mycelium.js';
+import { createSporeBossArena } from './modes/boss_spore.js';
+import { createConveyorRun } from './modes/conveyor.js';
+import { createSludgeBossArena } from './modes/boss_sludge.js';
 import { createCutscene } from './cutscenes.js';
 import {
   getLeaderboard,
@@ -34,7 +42,7 @@ import {
 } from './leaderboard.js';
 
 const W = 480, H = 320, ROUND = 466;
-const PLAYABLE_LEVEL_COUNT = 4;
+const PLAYABLE_LEVEL_COUNT = 6;
 const screen = document.getElementById('game');
 const sctx = screen.getContext('2d');
 const canvas = document.createElement('canvas');
@@ -182,6 +190,10 @@ function toggleScreenMode() {
 
 let bezelManual = false;
 function autoBezelForViewport() {
+  if (new URLSearchParams(location.search).get('embed') === 'arcade') {
+    document.body.classList.remove('bezel-on');
+    return;
+  }
   if (bezelManual) return;
   const small = window.innerWidth <= 640 || window.innerHeight <= 380;
   document.body.classList.toggle('bezel-on', !small);
@@ -191,6 +203,10 @@ function fitViewport() {
   autoBezelForViewport();
   const stage = document.getElementById('stage');
   if (!stage) return;
+  if (new URLSearchParams(location.search).get('embed') === 'arcade') {
+    stage.style.transform = 'scale(1)';
+    return;
+  }
   const bezelOn = document.body.classList.contains('bezel-on');
   const bw = bezelOn ? (roundMode ? 780 : 750) : (roundMode ? ROUND : W);
   const bh = bezelOn ? (roundMode ? 620 : 410) : (roundMode ? ROUND : H);
@@ -200,7 +216,7 @@ function fitViewport() {
 window.addEventListener('resize', fitViewport);
 
 /* ------------------------------------------------------------ GAME STATE */
-let PHY, ART, I1, I2, I3, I4;
+let PHY, ART, I1, I2, I3, I4, I5, I6;
 function loadSavedFragments() {
   try { return Math.max(0, Math.min(8, Number(localStorage.getItem('sk8_splat_fragments')) || 0)); }
   catch { return 0; }
@@ -248,7 +264,7 @@ function openLeaderboard(returnScene = state.scene, tabIdx = null) {
   sfx.grindStop();
   cgGameplayStop();
   state.lbState.returnScene = returnScene;
-  if (tabIdx != null) state.lbState.tabIdx = Math.max(0, Math.min(4, Number(tabIdx) || 0));
+  if (tabIdx != null) state.lbState.tabIdx = Math.max(0, Math.min(6, Number(tabIdx) || 0));
   state.scene = 'leaderboard';
 }
 
@@ -460,6 +476,64 @@ function startStage(idx, withIntro = false, issueIdx = state.issueIdx) {
         activeCutscene = createCutscene('i4_restored', () => finishLevel());
       }, loseLife);
     }
+  } else if (state.issueIdx === 4) {
+    if (withIntro && idx === 0) {
+      cgGameplayStop();
+      state.scene = 'cutscene';
+      activeCutscene = createCutscene('i5_intro', () => startStage(0, false, 4));
+      return;
+    }
+    if (idx === 0) {
+      activeMode = createPlatformer(buildStage5_1(), chId, PHY, () => startStage(1, false, 4), loseLife);
+    } else if (idx === 1) {
+      activeMode = createMyceliumRail(chId, () => startStage(2, false, 4), loseLife);
+    } else if (idx === 2) {
+      activeMode = createPlatformer(buildStage5_3(), chId, PHY, () => {
+        cgGameplayStop();
+        state.scene = 'cutscene';
+        activeCutscene = createCutscene('i5_elder', () => {
+          state.scene = 'cutscene';
+          activeCutscene = createCutscene('i5_boss', () => startStage(3, false, 4));
+        });
+      }, loseLife);
+    } else if (idx === 3) {
+      activeMode = createSporeBossArena(chId, () => {
+        awardFragments(4);
+        cgGameplayStop();
+        cgHappytime();
+        state.scene = 'cutscene';
+        activeCutscene = createCutscene('i5_restored', () => finishLevel());
+      }, loseLife);
+    }
+  } else if (state.issueIdx === 5) {
+    if (withIntro && idx === 0) {
+      cgGameplayStop();
+      state.scene = 'cutscene';
+      activeCutscene = createCutscene('i6_intro', () => startStage(0, false, 5));
+      return;
+    }
+    if (idx === 0) {
+      activeMode = createPlatformer(buildStage6_1(), chId, PHY, () => startStage(1, false, 5), loseLife);
+    } else if (idx === 1) {
+      activeMode = createConveyorRun(chId, () => startStage(2, false, 5), loseLife);
+    } else if (idx === 2) {
+      activeMode = createPlatformer(buildStage6_3(), chId, PHY, () => {
+        cgGameplayStop();
+        state.scene = 'cutscene';
+        activeCutscene = createCutscene('i6_foreman', () => {
+          state.scene = 'cutscene';
+          activeCutscene = createCutscene('i6_boss', () => startStage(3, false, 5));
+        });
+      }, loseLife);
+    } else if (idx === 3) {
+      activeMode = createSludgeBossArena(chId, () => {
+        awardFragments(5);
+        cgGameplayStop();
+        cgHappytime();
+        state.scene = 'cutscene';
+        activeCutscene = createCutscene('i6_restored', () => finishLevel());
+      }, loseLife);
+    }
   }
   state.scene = 'play';
   cgGameplayStart();
@@ -550,7 +624,7 @@ function update() {
     for (const c of clickQueue) {
       if (roundMode) {
         if (c.y >= 44 && c.y <= 64) {
-          const idx = Math.floor((c.x - 116) / 62);
+          const idx = Math.floor((c.x - 108) / 42);
           if (idx >= 0 && idx < PLAYABLE_LEVEL_COUNT) { state.issueIdx = idx; sfx.ui(); }
           continue;
         }
@@ -563,7 +637,7 @@ function update() {
         }
       } else {
         if (c.y >= 38 && c.y <= 65) {
-          const idx = Math.floor((c.x - 14) / 114);
+          const idx = Math.floor((c.x - 12) / 76);
           if (idx >= 0 && idx < PLAYABLE_LEVEL_COUNT) { state.issueIdx = idx; sfx.ui(); }
         } else if (c.y >= 88 && c.y <= 166) {
           const idx = Math.floor((c.x - 16) / 112);
@@ -631,7 +705,7 @@ function drawTitle() {
     drawTextShadow(ctx, 'SK8 SPL@', 190, 26, PAL.lime, 2);
   }
 
-  const subTxt = roundMode ? 'LEVELS 1-4 PLAYABLE' : 'LEVELS 1-4 - PRISM CORE TO CAPTAIN GLITCH';
+  const subTxt = roundMode ? 'LEVELS 1-6 PLAYABLE' : 'LEVELS 1-6 - PRISM CORE TO SLUDGEZILLA';
   drawTextShadow(ctx, subTxt, Math.round(W / 2), 86, PAL.cyan, '#07060d', 1, 'center');
   ctx.fillStyle = 'rgba(7,6,13,0.88)';
   ctx.fillRect(140, 102, 200, 18);
@@ -708,16 +782,16 @@ function drawRoundLevels() {
   drawTextShadow(ctx, 'LEVEL SELECT - FRAG ' + state.fragments + '/8', cx, 32, PAL.lime, '#07060d', 1, 'center');
 
   // Clickable L1 / L2 / L3 / L4 pills (inside x 116..364)
-  [0, 1, 2, 3].forEach((idx) => {
+  [0, 1, 2, 3, 4, 5].forEach((idx) => {
     const iss = CAMPAIGN_ISSUES[idx];
     const sel = state.issueIdx === idx;
-    const px = 116 + idx * 62;
+    const px = 108 + idx * 42;
     ctx.fillStyle = sel ? '#2a1a4e' : '#0e0a1a';
-    ctx.fillRect(px, 46, 58, 16);
+    ctx.fillRect(px, 46, 40, 16);
     ctx.strokeStyle = sel ? iss.accent : '#3a2a66';
     ctx.lineWidth = sel ? 2 : 1;
-    ctx.strokeRect(px, 46, 58, 16);
-    drawTextShadow(ctx, 'L' + (idx + 1), px + 29, 51, sel ? iss.accent : '#9e8fd8', '#07060d', 1, 'center');
+    ctx.strokeRect(px, 46, 40, 16);
+    drawTextShadow(ctx, 'L' + (idx + 1), px + 20, 51, sel ? iss.accent : '#9e8fd8', '#07060d', 1, 'center');
   });
 
   const G = ROUND_LEVEL_CARDS;
@@ -747,8 +821,8 @@ function drawRoundLevels() {
   ctx.fillRect(rx, iy, rw, 22);
   ctx.strokeStyle = '#3a2a66'; ctx.lineWidth = 1;
   ctx.strokeRect(rx, iy, rw, 22);
-  drawTextShadow(ctx, 'L5: KING SPORE', rx + 6, iy + 7, PAL.magenta, 1);
-  drawTextShadow(ctx, 'COMING SOON', rx + rw - 6 - textWidth('COMING SOON'), iy + 7, '#7a6aa0', 1);
+  drawTextShadow(ctx, 'LEVEL SELECT 1-6', rx + 6, iy + 7, PAL.magenta, 1);
+  drawTextShadow(ctx, 'PLAYABLE', rx + rw - 6 - textWidth('PLAYABLE'), iy + 7, PAL.lime, 1);
 
   drawTextShadow(ctx, 'UP/DN: LEVEL - 1-4: STAGE', cx, 226, PAL.yellow, '#07060d', 1, 'center');
   drawTextShadow(ctx, 'H: SCORES - G: ART - ESC: TITLE', cx, 240, PAL.cyan, '#07060d', 1, 'center');
@@ -761,18 +835,17 @@ function drawIssues() {
   drawTextShadow(ctx, 'SK8 SPL@ - CAMPAIGN LEVEL SELECT', Math.round(W / 2), 10, PAL.lime, '#07060d', 1, 'center');
   drawTextShadow(ctx, 'FRAGMENT LEDGER: ' + state.fragments + ' / 8', Math.round(W / 2), 23, PAL.yellow, '#07060d', 1, 'center');
 
-  // Level 1–4 Selectable Tabs
-  const tabShort = ['PRISM', 'REAPER', 'TIMBER', 'GLITCH'];
-  [0, 1, 2, 3].forEach((idx) => {
+  // Level 1–6 Selectable Tabs
+  [0, 1, 2, 3, 4, 5].forEach((idx) => {
     const iss = CAMPAIGN_ISSUES[idx];
     const sel = state.issueIdx === idx;
-    const tx = 14 + idx * 114;
+    const tx = 12 + idx * 76;
     ctx.fillStyle = sel ? '#241545' : '#0e0a1a';
-    ctx.fillRect(tx, 39, 109, 24);
+    ctx.fillRect(tx, 39, 72, 24);
     ctx.strokeStyle = sel ? iss.accent : '#3a2a66';
     ctx.lineWidth = sel ? 2 : 1;
-    ctx.strokeRect(tx, 39, 109, 24);
-    drawTextShadow(ctx, 'L' + (idx + 1) + ': ' + tabShort[idx], tx + 6, 47, sel ? iss.accent : '#9e8fd8', 1);
+    ctx.strokeRect(tx, 39, 72, 24);
+    drawTextShadow(ctx, iss.shortCode, tx + 36, 47, sel ? iss.accent : '#9e8fd8', '#07060d', 1, 'center');
   });
 
   // Active Playable Level Card
@@ -801,15 +874,14 @@ function drawIssues() {
     drawTextShadow(ctx, 'KEY ' + (i + 1), sx + 8, sy + 56, PAL.lime, 1);
   });
 
-  // Level 5 — Coming Soon Teaser Card
   const iy = 194;
   ctx.fillStyle = '#0e0a1a';
   ctx.fillRect(14, iy, W - 28, 46);
-  ctx.strokeStyle = '#3a2a66'; ctx.lineWidth = 1;
+  ctx.strokeStyle = iss.accent; ctx.lineWidth = 1;
   ctx.strokeRect(14, iy, W - 28, 46);
-  drawTextShadow(ctx, 'LEVEL 5: MUSHROOM MAYHEM - KING SPORE', 24, iy + 9, PAL.magenta, 1);
-  drawTextShadow(ctx, 'WORLD 04 - FIVE FRAGMENTS TO GO', 24, iy + 25, '#8f7fd0', 1);
-  drawTextShadow(ctx, 'COMING SOON', W - 102, iy + 18, '#7a6aa0', 1);
+  drawTextShadow(ctx, iss.world, 24, iy + 9, iss.accent, 1);
+  drawTextShadow(ctx, iss.fragmentLabel + '  -  LEVEL SELECT', 24, iy + 25, '#8f7fd0', 1);
+  drawTextShadow(ctx, 'PLAY', W - 70, iy + 18, PAL.lime, 1);
 
   drawTextShadow(ctx, 'UP/DN: LEVEL - 1-4: STAGE - H: SCORES - G: ART - ESC: TITLE', Math.round(W / 2), 292, PAL.cyan, '#07060d', 1, 'center');
 }
@@ -914,12 +986,12 @@ function render() {
   else if (state.scene === 'issues') drawIssues();
   else if (state.scene === 'leaderboard') drawLeaderboardScreen(ctx, state.lbState, state.tick);
   else if (state.scene === 'initials') {
-    if (activeMode) activeMode.draw(ctx, ART, I1, I2, I3, I4);
+    if (activeMode) activeMode.draw(ctx, ART, I1, I2, I3, I4, I5, I6);
     if (activeInitials) activeInitials.draw(ctx);
   } else if (state.scene === 'gallery') drawGallery();
-  else if (state.scene === 'cutscene') { if (activeCutscene) activeCutscene.draw(ctx, I1, I2, I3, I4); }
+  else if (state.scene === 'cutscene') { if (activeCutscene) activeCutscene.draw(ctx, I1, I2, I3, I4, I5, I6); }
   else if (state.scene === 'play' || state.scene === 'pause' || state.scene === 'gameover') {
-    if (activeMode) activeMode.draw(ctx, ART, I1, I2, I3, I4);
+    if (activeMode) activeMode.draw(ctx, ART, I1, I2, I3, I4, I5, I6);
     drawHUD();
     if (state.scene === 'pause') drawOverlay('PAUSED', 'ENTER: RESUME - R: RESTART STAGE', 'L: LEVEL SELECT - H: HIGH SCORES', PAL.cyan);
     if (state.scene === 'gameover') drawOverlay('WIPEOUT!', 'FINAL SCORE: ' + state.score, 'ENTER: RETRY STAGE - L: LEVEL SELECT', PAL.magenta, 'H: HIGH SCORE LEADERBOARD');
@@ -930,7 +1002,15 @@ function render() {
       ctx.fillRect(0, 0, W, 58);
       ctx.fillRect(0, 232, W, 88);
     };
-    if (state.issueIdx === 3) {
+    if (state.issueIdx === 5) {
+      ctx.fillStyle = '#07060d';
+      ctx.fillRect(0, 0, W, H);
+      drawOverlay('LEVEL 6 CLEAR!', 'SCORE: ' + state.score + ' - FRAGMENTS: ' + state.fragments + ' / 8', 'NEXT UP: LEVEL 7 - FREAKSHOW CARNIVAL', PAL.cyan, 'ENTER: LEVEL SELECT - H: HIGH SCORES');
+    } else if (state.issueIdx === 4) {
+      ctx.fillStyle = '#07060d';
+      ctx.fillRect(0, 0, W, H);
+      drawOverlay('LEVEL 5 CLEAR!', 'SCORE: ' + state.score + ' - FRAGMENTS: ' + state.fragments + ' / 8', 'NEXT UP: LEVEL 6 - TOXIC DRIPWORKS', PAL.magenta, 'ENTER: LEVEL SELECT - H: HIGH SCORES');
+    } else if (state.issueIdx === 3) {
       // Landscape LEVEL 4 CLEAR must not show the post-clear cutscene or its baked
       // dialogue box (that art still says ISSUE). Round already masks those banners.
       if (roundMode) {
@@ -941,7 +1021,7 @@ function render() {
         ctx.fillStyle = '#07060d';
         ctx.fillRect(0, 0, W, H);
       }
-      drawOverlay('LEVEL 4 CLEAR!', 'SCORE: ' + state.score + ' - FRAGMENTS: ' + state.fragments + ' / 8', 'STARDUST UNLOCKED! NEXT: LEVEL 5 SOON', PAL.cyan, 'ENTER: LEVEL SELECT - H: HIGH SCORES');
+      drawOverlay('LEVEL 4 CLEAR!', 'SCORE: ' + state.score + ' - FRAGMENTS: ' + state.fragments + ' / 8', 'STARDUST UNLOCKED! NEXT: LEVEL 5', PAL.cyan, 'ENTER: LEVEL SELECT - H: HIGH SCORES');
     } else if (state.issueIdx === 2) {
       const sc = I3 && I3.images['scene_l3_03_camp_restored.png'];
       if (sc) ctx.drawImage(sc, 0, 0);
@@ -966,13 +1046,15 @@ function render() {
 async function boot() {
   fitViewport();
   getLeaderboard(); // Initialize persistent seed leaderboard
-  const [phyRes, artRes, i1Res, i2Res, i3Res, i4Res] = await Promise.all([
+  const [phyRes, artRes, i1Res, i2Res, i3Res, i4Res, i5Res, i6Res] = await Promise.all([
     fetch('./data/physics.json', { cache: 'no-cache' }).then((r) => r.json()),
     loadSprites(['./art/', '../art/', 'art/']),
     loadIssue1Assets('./art_issue1/'),
     loadIssue2Assets('./art_issue2/'),
     loadIssue3Assets('./art_issue3/'),
     loadIssue4Assets('./art_issue4/'),
+    loadIssue5Assets(),
+    loadIssue6Assets(),
   ]);
   PHY = phyRes;
   ART = artRes;
@@ -980,6 +1062,8 @@ async function boot() {
   I2 = i2Res;
   I3 = i3Res;
   I4 = i4Res;
+  I5 = i5Res;
+  I6 = i6Res;
   if (I4 && I4.stardustSheet) ART.sheets.stardust = I4.stardustSheet;
 
   const selectLevelFn = (idx) => { state.issueIdx = Math.max(0, Math.min(PLAYABLE_LEVEL_COUNT - 1, Number(idx) || 0)); };
@@ -1027,7 +1111,7 @@ async function boot() {
     unlockStardust: () => unlockStardust(),
     jumpStage: (idxOrId, issueIdx) => {
       state.lives = 3;
-      if (typeof idxOrId === 'string' && /^[1-4]-[1-4]$/.test(idxOrId)) {
+      if (typeof idxOrId === 'string' && /^[1-6]-[1-4]$/.test(idxOrId)) {
         const [iss, st] = idxOrId.split('-').map(Number);
         startStage(st - 1, false, iss - 1);
       } else {

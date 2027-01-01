@@ -68,6 +68,11 @@ function fitCanvas() {
   }
   canvas.width = arena.width;
   canvas.height = arena.height;
+  if (window !== window.top) {
+    canvas.style.width = arena.width + "px";
+    canvas.style.height = arena.height + "px";
+    return;
+  }
   const maxW = Math.max(160, window.innerWidth - 24);
   const maxH = Math.max(160, window.innerHeight - 64);
   const scale = Math.max(1, Math.floor(Math.min(maxW / arena.width, maxH / arena.height)));

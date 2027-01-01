@@ -18,18 +18,18 @@ import {
 } from "../js/rules.js";
 import { createGame, currentScore, queueTurn, snapshot, tick } from "../js/game.js";
 
-test("480x320 speed checkpoints match the approved curve", () => {
+test("480x320 speed stays at the ROC landscape speed", () => {
   for (const [t, expected] of SPEED_CHECKPOINTS_480) {
     const got = Number(speed(t, ARENAS.landscape).toFixed(2));
     assert.equal(got, expected, `t=${t}`);
   }
 });
 
-test("round speed uses the lower cap", () => {
-  assert.equal(Number(speed(0, ARENAS.round).toFixed(2)), 3.5);
+test("round speed uses the ROC round start speed", () => {
+  assert.equal(Number(speed(0, ARENAS.round).toFixed(4)), 3.9375);
   assert.equal(speed(0, ARENAS.round) < speed(0, ARENAS.landscape), true);
   assert.ok(speed(1000, ARENAS.round) < 8.5);
-  assert.ok(speed(1000, ARENAS.landscape) < 10);
+  assert.equal(speed(1000, ARENAS.landscape), 4.5);
 });
 
 test("enemy counts and spawn gates", () => {

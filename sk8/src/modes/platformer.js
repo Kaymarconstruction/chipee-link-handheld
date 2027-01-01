@@ -8,7 +8,7 @@ import { VOID_EXT_TILES } from '../issues/issue1_assets.js';
 const W = 480, H = 320, TS = 16;
 
 // Tile helpers
-const isSolid = (t) => t === 1 || t === 2 || t === 3 || t === 4 || t === 5 || t === 6;
+const isSolid = (t) => t === 1 || t === 2 || t === 3 || t === 4 || t === 5 || t === 6 || t === 18;
 const isOneWay = (t) => t === 7;
 const isRail = (t) => t === 11 || t === 12 || t === 13 || t === 14;
 const isRamp = (t) => t === 8;
@@ -36,6 +36,8 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
   const decals = []; // splat decals painted onto drained tiles!
   let camX = 0, shakeT = 0, tick = 0, clearT = 0;
   let quoteBox = null; // { text, speaker, t }
+  let l5BoingT = 0, l5BoingTx = -1, l5BoingTy = -1, l5GlowT = 0, l5GlowTx = -1;
+  let l6DrumT = 0, l6DrumTx = -1, l6Mural = false;
 
   function spawnParticles(x, y, color, count = 8, speed = 2.6) {
     for (let i = 0; i < count; i++) {
@@ -307,6 +309,46 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
       }
     }
 
+    // World 04 / 05 cap, drum, steam, and mural interactions from ROC
+    if (L.theme === 'mushroom_mayhem' || L.theme === 'toxic_dripworks') {
+      if (l5BoingT > 0) l5BoingT--;
+      if (l5GlowT > 0) l5GlowT--;
+      if (l6DrumT > 0) l6DrumT--;
+      const pcx = Math.floor(P.x / TS);
+      const pby = Math.floor((P.y - 2) / TS);
+      const capC = tileAt(pcx, pby);
+      if (L.theme === 'mushroom_mayhem') {
+        if (capC === 15 && P.vy >= -0.5) {
+          const sup = inp.held('ollie') || inp.hit('ollie');
+          P.vy = sup ? -10.2 : -8.2;
+          P.onGround = false;
+          l5BoingT = 14; l5BoingTx = pcx; l5BoingTy = pby;
+          addScore(sup ? 100 : 50);
+          sfx.mushroomBoing();
+        } else if (capC === 16 && P.vy >= 0) {
+          P.y = pby * TS; P.vy = 0; P.onGround = true; P.vx *= 0.65;
+          if (l5GlowTx !== pcx) { l5GlowTx = pcx; l5GlowT = 24; addScore(100); sfx.mega(); }
+        } else if (capC === 17) {
+          hurtPlayer();
+        } else if (capC === 19) {
+          L.grid[pby][pcx] = 0; addScore(250); sfx.mega();
+        }
+      } else {
+        if (capC === 15 && P.vy >= -0.5) {
+          const sup = inp.held('ollie') || inp.hit('ollie');
+          P.vy = sup ? -10.0 : -8.0;
+          P.onGround = false;
+          l6DrumT = 14; l6DrumTx = pcx;
+          addScore(sup ? 100 : 50); sfx.mushroomBoing();
+        } else if (capC === 18 && (Math.floor(tick / 45) % 2 === 0) && P.vy > -6) {
+          P.vy = -7.6; P.onGround = false; sfx.ollie();
+        }
+        if (L.id === '6-3' && !l6Mural && (Math.abs(P.x - 74 * TS) < 42 || shots.some((s) => Math.abs(s.x - 74 * TS) < 48))) {
+          l6Mural = true; addScore(500); sfx.mega();
+        }
+      }
+    }
+
     // Interactive Bouncy Neon Mushrooms (Level 3 Camp Weird)
     if (L.props) {
       for (const pr of L.props) {
@@ -456,7 +498,7 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     }
   }
 
-  function draw(ctx, art, i1, i2, i3, i4) {
+  function draw(ctx, art, i1, i2, i3, i4, i5, i6) {
     ctx.save();
     if (shakeT > 0) ctx.translate(Math.round((Math.random() - 0.5) * 4), Math.round((Math.random() - 0.5) * 4));
 
@@ -470,6 +512,15 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
         ctx.fillRect(x, 24, 18, H - 24);
         ctx.fillStyle = '#1f1838';
         ctx.fillRect(x + 18, 28, 62, 16);
+      }
+    } else if (L.theme === 'mushroom_mayhem' && i5) {
+      drawParallax(ctx, i5.bg);
+    } else if (L.theme === 'toxic_dripworks' && i6) {
+      drawParallax(ctx, L.drained && i6.underBg ? i6.underBg : i6.bg);
+      if (L.id === '6-3') {
+        const mx = 74 * TS - Math.round(camX);
+        if (l6Mural && i6.mural) ctx.drawImage(i6.mural, mx - 32, 152);
+        else i6.drawProp(ctx, 0, 64, 64, 64, mx, 198);
       }
     } else if (L.theme === 'cosmic_orbit' && i4) {
       drawParallax(ctx, i4.orbitBg);
@@ -565,6 +616,34 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
         const t = L.grid[ty][tx];
         if (!t) continue;
         const sx = tx * TS - cx, sy = ty * TS;
+        if (L.theme === 'mushroom_mayhem' && i5) {
+          if (t === 1) i5.drawTile(ctx, (L.drained ? 12 : 4) + (tx & 3), 0, sx, sy);
+          else if (t === 2) i5.drawTile(ctx, (L.drained ? 8 : 0) + (tx & 3), 0, sx, sy);
+          else if (t === 3 || t === 4 || t === 5) drawFrame(ctx, tilesSheet, t === 3 ? 'breakable_brick' : (t === 4 ? 'drip_block' : 'used_block'), sx, sy, false, tick / 12);
+          else if (t === 7) i5.drawTile(ctx, tx & 7, 6, sx, sy);
+          else if (t === 15) i5.drawProp(ctx, (l5BoingT > 0 && l5BoingTx === tx && l5BoingTy === ty) ? 1 : 0, 0, sx - 8, sy - 16);
+          else if (t === 16) i5.drawProp(ctx, (l5GlowT > 0 && l5GlowTx === tx) ? 3 : 2, 0, sx - 8, sy - 16);
+          else if (t === 17) i5.drawProp(ctx, 4, 0, sx - 8, sy - 16);
+          else if (t === 18) i5.drawProp(ctx, 5, 0, sx - 8, sy - 16);
+          else if (t === 19) i5.drawProp(ctx, 3, 1, sx - 8, sy - 16);
+          else if (t === 11 || t === 12 || t === 13) i5.drawTile(ctx, (t === 11 ? 0 : (t === 13 ? 3 : (1 + (tx & 1)))) + ((ty & 1) ? 4 : 0), 1, sx, sy);
+          continue;
+        }
+        if (L.theme === 'toxic_dripworks' && i6) {
+          const under = !!L.drained;
+          if (t === 1) i6.drawTile(ctx, under ? (tx & 3) : (12 + (tx & 3)), under ? 4 : 0, sx, sy);
+          else if (t === 2) i6.drawTile(ctx, under ? (4 + (tx & 3)) : ((tx + Math.floor(tick / 6)) & 3), under ? 4 : 0, sx, sy);
+          else if (t === 3 || t === 4 || t === 5) drawFrame(ctx, tilesSheet, t === 3 ? 'breakable_brick' : (t === 4 ? 'drip_block' : 'used_block'), sx, sy, false, tick / 12);
+          else if (t === 7) i6.drawTile(ctx, under ? (12 + (tx & 3)) : (tx % 6), under ? 2 : 1, sx, sy);
+          else if (t === 15) i6.drawProp(ctx, (l6DrumT > 0 && l6DrumTx === tx) ? 32 : 0, 0, 32, 32, sx - 8, sy - 16);
+          else if (t === 18) {
+            i6.drawTile(ctx, 12 + (tx & 3), 2, sx, sy);
+            if ((Math.floor(tick / 45) % 2) === 0) i6.drawProp(ctx, 160, 32, 32, 32, sx - 8, sy - 30);
+          } else if (t === 11 || t === 12 || t === 13) {
+            drawFrame(ctx, tilesSheet, t === 11 ? 'rail_post' : (t === 13 ? 'rail_end' : 'rail'), sx, sy, false, tick / 12);
+          }
+          continue;
+        }
         if (L.theme === 'cosmic_orbit' && i4 && (t === 1 || t === 2 || t === 3 || t === 6 || t === 7 || t === 10 || t === 11 || t === 12 || t === 13 || t === 14)) {
           if (t === 1) i4.drawOrbitTile(ctx, tx % 4, 0, sx, sy);
           else if (t === 2) i4.drawOrbitTile(ctx, tx % 4, 1, sx, sy);

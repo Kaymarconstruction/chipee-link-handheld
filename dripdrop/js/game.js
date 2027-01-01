@@ -22,7 +22,7 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 const params = new URLSearchParams(location.search);
-if (params.get("embed") === "handheld") document.body.classList.add("embed");
+if (params.get("embed") === "handheld" || params.get("embed") === "arcade") document.body.classList.add("embed");
 
 const keys = new Set();
 const pressed = new Set();
