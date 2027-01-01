@@ -4,6 +4,17 @@ import { drawTextShadow } from '../font.js';
 import { sfx } from '../audio.js';
 import { layoutPopups } from '../popups.js';
 import { VOID_EXT_TILES } from '../issues/issue1_assets.js';
+import {
+  BLOCK_SCORE,
+  GLOW_MEGA_MIN,
+  MEGA_POPUP,
+  PICKUP_MEGA,
+  applyMegaCollect,
+  playerHitsPickup,
+  spawnBlockMega,
+  spawnLevelMega,
+  tickPickup,
+} from '../roc_pickups.js';
 
 const W = 480, H = 320, TS = 16;
 
@@ -26,12 +37,14 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     coyote: 0, jumpBuf: 0, holdJump: 0,
     invuln: 0, throwCd: 0,
     grindT: 0, combo: 1, comboT: 0,
+    megaT: 0,
     state: 'idle',
     respawnX: L.spawn.x, respawnY: L.spawn.y,
   };
   const shots = [];
   const particles = [];
   const popups = [];
+  const pickups = (L.megas || []).map((m) => spawnLevelMega(m.x, m.y, TS, Math.random() * Math.PI * 2));
   let glitchResetDone = false, glitchFlashT = 0;
   const decals = []; // splat decals painted onto drained tiles!
   let camX = 0, shakeT = 0, tick = 0, clearT = 0;
@@ -60,14 +73,14 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     const t = tileAt(tx, ty);
     if (t === 4) {
       L.grid[ty][tx] = 5;
+      scoreCb(BLOCK_SCORE);
       sfx.mega();
-      scoreCb(250 * P.combo);
-      addPopup(tx * TS + 8, ty * TS - 6, '+' + (250 * P.combo), PAL.yellow);
       spawnParticles(tx * TS + 8, ty * TS, PAL.yellow, 10);
+      if (pickups.length < 64) pickups.push(spawnBlockMega(tx, ty, TS));
     } else if (t === 3) {
       L.grid[ty][tx] = 0;
+      scoreCb(BLOCK_SCORE);
       sfx.brick();
-      scoreCb(100);
       spawnParticles(tx * TS + 8, ty * TS + 8, L.drained ? PAL.magenta : PAL.lime, 12);
     }
   }
@@ -85,6 +98,14 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
 
   function hurtPlayer() {
     if (P.invuln > 0) return;
+    if (P.megaT > 0) {
+      P.megaT = 0;
+      P.invuln = 90;
+      shakeT = 8;
+      sfx.hurt();
+      addPopup(P.x, P.y - 38, 'SHIELD BREAK', PAL.magenta);
+      return;
+    }
     sfx.hurt();
     sfx.grindStop();
     shakeT = 12;
@@ -111,6 +132,7 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     if (glitchFlashT > 0) glitchFlashT--;
     if (P.invuln > 0) P.invuln--;
     if (P.throwCd > 0) P.throwCd--;
+    if (P.megaT > 0) P.megaT--;
     if (P.comboT > 0) { P.comboT--; if (P.comboT === 0) P.combo = 1; }
     if (quoteBox) { quoteBox.t--; if (quoteBox.t <= 0) quoteBox = null; }
 
@@ -183,13 +205,16 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     }
 
     // Splat throw
-    if (inp.hit('splat') && P.throwCd <= 0 && shots.length < 4) {
-      P.throwCd = Math.round(phy.splatThrow.cooldownFrames * chPhy.throwCooldownScale);
+    const megaOn = P.megaT > 0;
+    const throwCd = Math.round((megaOn ? (phy.splatThrow.megaCooldownFrames || 8) : phy.splatThrow.cooldownFrames) * chPhy.throwCooldownScale);
+    const throwMax = megaOn ? (phy.splatThrow.megaMaxActive || 6) : 4;
+    if (inp.hit('splat') && P.throwCd <= 0 && shots.length < throwMax) {
+      P.throwCd = throwCd;
       sfx.splatThrow();
       shots.push({
         x: P.x + P.dir * 10, y: P.y - 16,
         vx: P.dir * (phy.splatThrow.speedX + Math.abs(P.vx) * 0.4),
-        vy: -1.4, life: 130,
+        vy: -1.4, life: 130, mega: megaOn,
       });
     }
 
@@ -309,6 +334,21 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
       }
     }
 
+    // ROC pickups: type 1 MEGA SPLAT from ? blocks and Level 5/6 map spawns
+    for (const k of pickups) {
+      if (k.got) continue;
+      tickPickup(k);
+      if (playerHitsPickup(P, k)) {
+        k.got = true;
+        if (k.type === PICKUP_MEGA) {
+          const got = applyMegaCollect(P);
+          addScore(got.score);
+          sfx.mega();
+          addPopup(k.x, k.y - 8, got.popup || MEGA_POPUP, PAL.lime);
+        }
+      }
+    }
+
     // World 04 / 05 cap, drum, steam, and mural interactions from ROC
     if (L.theme === 'mushroom_mayhem' || L.theme === 'toxic_dripworks') {
       if (l5BoingT > 0) l5BoingT--;
@@ -327,7 +367,12 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
           sfx.mushroomBoing();
         } else if (capC === 16 && P.vy >= 0) {
           P.y = pby * TS; P.vy = 0; P.onGround = true; P.vx *= 0.65;
-          if (l5GlowTx !== pcx) { l5GlowTx = pcx; l5GlowT = 24; addScore(100); sfx.mega(); }
+          if (l5GlowTx !== pcx) {
+            l5GlowTx = pcx; l5GlowT = 24;
+            if (P.megaT < GLOW_MEGA_MIN) P.megaT = GLOW_MEGA_MIN;
+            addScore(100); sfx.mega();
+            addPopup(pcx * TS + 8, pby * TS - 10, 'GLOW CHARGE!', PAL.cyan);
+          }
         } else if (capC === 17) {
           hurtPlayer();
         } else if (capC === 19) {
@@ -742,6 +787,15 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
       drawFrame(ctx, art.sheets.items_fx, 'drip_token', sx - 8, tk.y - 8 + bob, false, tick / 10);
     }
 
+    // 5b. MEGA SPLAT pickups (ROC type 1)
+    for (const k of pickups) {
+      if (k.got) continue;
+      const sx = k.x - cx;
+      if (sx < -24 || sx > W + 24) continue;
+      const sy = k.y + Math.sin(k.bob) * 2.5;
+      drawFrame(ctx, art.sheets.items_fx, 'mega_drip', sx, sy, false, tick / 10);
+    }
+
     // 6. Enemies
     for (const e of L.enemies) {
       const sx = e.x - cx;
@@ -833,5 +887,36 @@ export function createPlatformer(levelData, charId, phy, onStageClear, onLoseLif
     ctx.restore();
   }
 
-  return { update, draw, getCombo: () => P.combo, getProgress: () => Math.min(1, P.x / L.goalX) };
+  function questionBlocks() {
+    const out = [];
+    for (let y = 0; y < L.h; y++) {
+      for (let x = 0; x < L.w; x++) {
+        if (L.grid[y][x] === 4) out.push({ x, y });
+      }
+    }
+    return out;
+  }
+
+  return {
+    update, draw,
+    getCombo: () => P.combo,
+    getProgress: () => Math.min(1, P.x / L.goalX),
+    getDebugState: () => ({
+      player: { x: P.x, y: P.y, vx: P.vx, vy: P.vy, w: P.w, h: P.h, megaT: P.megaT, onGround: P.onGround, invuln: P.invuln },
+      pickups: pickups.map((k) => ({ type: k.type, x: k.x, y: k.y, vx: k.vx, vy: k.vy, bob: k.bob, got: k.got, emerge: k.emerge })),
+      popups: popups.map((p) => p.text),
+      questionBlocks: questionBlocks(),
+      camX,
+    }),
+    debugSetPlayer: (partial) => {
+      if (partial.x != null) P.x = partial.x;
+      if (partial.y != null) P.y = partial.y;
+      if (partial.vx != null) P.vx = partial.vx;
+      if (partial.vy != null) P.vy = partial.vy;
+      if (partial.megaT != null) P.megaT = partial.megaT;
+      if (partial.invuln != null) P.invuln = partial.invuln;
+      if (partial.onGround != null) P.onGround = partial.onGround;
+    },
+    debugTileAt: (tx, ty) => tileAt(tx, ty),
+  };
 }

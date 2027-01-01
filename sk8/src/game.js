@@ -252,6 +252,7 @@ const state = {
 
 let activeMode = null;
 let activeCutscene = null;
+let debugHold = false;
 
 function currentChar() { return ROSTER[state.charIdx] || ROSTER[0]; }
 function currentIssue() { return CAMPAIGN_ISSUES[state.issueIdx] || CAMPAIGN_ISSUES[0]; }
@@ -1153,6 +1154,21 @@ async function boot() {
     getBossState: () => (activeMode && activeMode.getBossState ? activeMode.getBossState() : null),
     debugBreakAnchor: (idx) => { if (activeMode && activeMode.debugBreakAnchor) activeMode.debugBreakAnchor(idx, addScore); },
     debugDefeatBoss: () => { if (activeMode && activeMode.debugTriggerFinisher) activeMode.debugTriggerFinisher(addScore); },
+    getModeDebug: () => (activeMode && activeMode.getDebugState ? activeMode.getDebugState() : null),
+    debugSetPlayer: (partial) => { if (activeMode && activeMode.debugSetPlayer) activeMode.debugSetPlayer(partial || {}); },
+    debugTileAt: (tx, ty) => (activeMode && activeMode.debugTileAt ? activeMode.debugTileAt(tx, ty) : null),
+    debugHold: (on = true) => { debugHold = !!on; },
+    debugTick: (frames = 1, held = {}, hit = {}) => {
+      const fake = {
+        held: (a) => !!held[a],
+        hit: (a) => !!hit[a],
+      };
+      const n = Math.max(0, Number(frames) || 0);
+      for (let i = 0; i < n; i++) {
+        if (state.scene === 'play' && activeMode) activeMode.update(fake, addScore, addToken);
+      }
+      render();
+    },
   };
 
   let acc = 0, last = performance.now();
@@ -1161,7 +1177,7 @@ async function boot() {
     acc = Math.min(100, acc + (now - last));
     last = now;
     while (acc >= STEP) {
-      update();
+      if (!debugHold) update();
       clearPressed();
       acc -= STEP;
     }

@@ -71,9 +71,11 @@ export function buildStage6_1() {
     { x: 2088, y: 248, taken: false },
     { x: 2136, y: 248, taken: false },
     { x: 2184, y: 248, taken: false },
-    { x: 2232, y: 248, taken: false },
-    { x: 520, y: 152, taken: false },
-    { x: 1096, y: 136, taken: false }
+    { x: 2232, y: 248, taken: false }
+    ],
+    megas: [
+    { x: 32, y: 9 },
+    { x: 68, y: 8 }
     ],
     blocks: [
     { x: 32, y: 11, mega: true, used: false },
@@ -159,9 +161,11 @@ export function buildStage6_3() {
     { x: 2120, y: 248, taken: false },
     { x: 2168, y: 248, taken: false },
     { x: 2216, y: 248, taken: false },
-    { x: 2264, y: 248, taken: false },
-    { x: 584, y: 152, taken: false },
-    { x: 1064, y: 136, taken: false }
+    { x: 2264, y: 248, taken: false }
+    ],
+    megas: [
+    { x: 36, y: 9 },
+    { x: 66, y: 8 }
     ],
     blocks: [
     { x: 36, y: 11, mega: true, used: false },
